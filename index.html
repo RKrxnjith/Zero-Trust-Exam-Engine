@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f3ff">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Zero Trust Exam Engine | Secure Access Gateway</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #11142b;
+            --muted: #626982;
+            --purple: #7c3cff;
+            --purple-dark: #6223e8;
+            --blue: #2878ff;
+            --pink: #dd1879;
+            --line: rgba(112, 94, 190, .15);
+            --glass: rgba(255, 255, 255, .78);
+            --shadow: 0 24px 64px rgba(73, 48, 144, .12), 0 4px 16px rgba(31, 24, 72, .05);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { min-width: 320px; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at 50% -10%, rgba(136, 102, 255, .19), transparent 38%),
+                radial-gradient(circle at 4% 78%, rgba(125, 55, 255, .13), transparent 32%),
+                radial-gradient(circle at 96% 56%, rgba(60, 154, 255, .12), transparent 33%),
+                linear-gradient(135deg, #fafaff 0%, #f4f1ff 48%, #f2f7ff 100%);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: .42;
+            background-image: radial-gradient(rgba(126, 78, 255, .28) .75px, transparent .75px);
+            background-size: 28px 28px;
+            mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 80%, transparent);
+        }
+
+        .ambient-logo {
+            position: fixed;
+            width: min(54vw, 760px);
+            aspect-ratio: 1;
+            left: 50%;
+            top: 43%;
+            transform: translate(-50%, -50%);
+            background: url("logo2.png") center / contain no-repeat;
+            filter: saturate(.85) blur(1px);
+            opacity: .026;
+            pointer-events: none;
+        }
+
+        .circuit {
+            position: fixed;
+            top: 43%;
+            width: 18vw;
+            height: 260px;
+            opacity: .38;
+            pointer-events: none;
+            background:
+                linear-gradient(90deg, transparent 0 12%, #9066ff 12% 13%, transparent 13% 100%) 0 34px/100% 1px no-repeat,
+                linear-gradient(90deg, transparent 0 26%, #5c90ff 26% 27%, transparent 27% 100%) 0 105px/100% 1px no-repeat,
+                linear-gradient(90deg, transparent 0 41%, #a769ff 41% 42%, transparent 42% 100%) 0 180px/100% 1px no-repeat;
+        }
+
+        .circuit::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, #fff 0 2px, #7b6cff 3px, transparent 5px) 10% 34px/92px 72px repeat-x;
+        }
+
+        .circuit-left { left: 0; }
+        .circuit-right { right: 0; transform: scaleX(-1); }
+
+        .particle {
+            position: fixed;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 14px #7b61ff;
+            opacity: .7;
+            animation: drift 8s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        .particle.p1 { left: 8%; top: 25%; }
+        .particle.p2 { right: 11%; top: 31%; animation-delay: -3s; }
+        .particle.p3 { left: 18%; bottom: 18%; animation-delay: -6s; }
+
+        .page-shell {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 26px clamp(22px, 3vw, 54px) 20px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            animation: reveal .55s ease-out both;
+        }
+
+        .brand { display: flex; align-items: center; gap: 13px; }
+        .brand-logo { width:76px;height:76px;object-fit:contain;border:0;border-radius:0;background:transparent;box-shadow:none;filter:none; }
+        .brand-name { font-size: 18px; font-weight: 800; letter-spacing: -.45px; }
+        .brand-name span { color: #7441f5; }
+        .brand-kicker { margin-top: 3px; color: #555b71; font-size: 10px; font-weight: 600; letter-spacing: 1.6px; }
+
+        .node-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 17px;
+            color: #545b75;
+            font-size: 12px;
+            white-space: nowrap;
+            background: rgba(255,255,255,.58);
+            border: 1px solid rgba(255,255,255,.9);
+            border-radius: 999px;
+            box-shadow: 0 10px 25px rgba(76, 55, 146, .07);
+            backdrop-filter: blur(16px);
+        }
+        .node-dot { width: 7px; height: 7px; border-radius: 50%; background: #16a064; box-shadow: 0 0 0 4px rgba(22,160,100,.09); animation: statusPulse 2.2s ease-in-out infinite; }
+        .node-status strong { color: #087848; }
+
+        main { width: min(1160px, 100%); margin: 0 auto; flex: 1; }
+
+        .hero { text-align:center;margin:-80px 0 14px;display:flex;flex-direction:column;align-items:center;justify-content:center; }
+        .hero-emblem {
+            position: relative;
+            display: inline-grid;
+            place-items: center;
+            width: 220px;
+            height: 220px;
+            margin-bottom: -4px;
+            animation: emblemIn .8s cubic-bezier(.2,.8,.2,1) both;
+        }
+        .hero-emblem::before, .hero-emblem::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(117, 78, 246, .15);
+            animation: halo 4s ease-in-out infinite;
+        }
+        .hero-emblem::before { inset: 4px; box-shadow: 0 0 55px rgba(99, 80, 255, .18); }
+        .hero-emblem::after { inset: 20px; border-style: dashed; animation-direction: reverse; }
+        .hero-logo { width:240px;height:240px;object-fit:contain;border-radius:0;filter:none; }
+        .hero-emblem .sweep { display:none; }
+        .hero-emblem .sweep::after { content: ""; position: absolute; inset: -25%; background: linear-gradient(110deg, transparent 38%, rgba(255,255,255,.72) 49%, transparent 60%); transform: translateX(-130%); animation: sweep 5s ease-in-out 1.2s infinite; }
+
+        .hero h1 { margin: 0; font-size: clamp(28px, 3vw, 40px); line-height: 1.08; letter-spacing: -1.7px; animation: reveal .55s .15s ease-out both; }
+        .hero h1 span { background: linear-gradient(90deg, #9c3cf0, #6b43f3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .platform-label { display:flex;align-items:center;justify-content:center;gap:9px;margin-top:7px;color:#393e61;font-size:17px;font-weight:800;letter-spacing:2.1px;text-transform:uppercase;animation:reveal .55s .25s ease-out both; }
+        .platform-label::before, .platform-label::after { content: ""; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, #9b73ff); }
+        .platform-label::after { transform: scaleX(-1); }
+        .trust-metadata { margin-top:7px;color:#68708d;font-size:10px;font-weight:600;letter-spacing:.3px; }
+        .trust-metadata b { color:#8052ee;padding:0 7px; }
+        .visually-hidden { position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important; }
+
+        .roles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
+        .role-card {
+            --accent: var(--purple);
+            --accent2: #ae36ed;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            min-height: 420px;
+            padding: 26px 22px 22px;
+            background: linear-gradient(145deg, rgba(255,255,255,.9), rgba(255,255,255,.69));
+            border: 1px solid rgba(255,255,255,.94);
+            border-bottom: 3px solid var(--accent);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(22px);
+            transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+            animation: cardIn .58s cubic-bezier(.2,.8,.2,1) both;
+        }
+        .role-card:nth-child(2) { --accent: #2868ff; --accent2: #4d96ff; animation-delay: .08s; }
+        .role-card:nth-child(3) { --accent: #dc1878; --accent2: #ef3a91; animation-delay: .16s; }
+        .role-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent), transparent 55%); transition: opacity .3s ease; pointer-events: none; }
+        .role-card:hover { transform:translateY(-6px);box-shadow:0 30px 70px rgba(76,50,150,.2),0 0 38px color-mix(in srgb,var(--accent),transparent 80%); }
+        .role-card:hover::before { opacity: 1; }
+
+        .role-badge { position: absolute; top: 19px; right: 19px; padding: 6px 10px; border-radius: 999px; color: color-mix(in srgb, var(--accent), #111 18%); background: color-mix(in srgb, var(--accent), white 88%); font-size: 9px; font-weight: 800; text-transform: uppercase; }
+        .role-icon { display:grid;place-items:center;width:68px;height:68px;margin:8px auto 15px;color:var(--accent);background:linear-gradient(145deg,#fff,color-mix(in srgb,var(--accent),white 89%));border:1px solid color-mix(in srgb,var(--accent),white 62%);border-radius:50%;box-shadow:0 10px 26px color-mix(in srgb,var(--accent),transparent 78%),inset 0 0 15px rgba(255,255,255,.75);transition:box-shadow .3s ease,transform .3s ease; }
+        .role-card:hover .role-icon { transform: scale(1.04); box-shadow: 0 12px 28px color-mix(in srgb, var(--accent), transparent 75%); }
+        .role-icon svg { width: 30px; height: 30px; }
+        .card-copy { text-align: center; }
+        .card-copy h2 { margin: 0 0 9px; font-size: 18px; letter-spacing: -.45px; }
+        .card-copy p { min-height: 57px; margin: 0 2px 19px; color: var(--muted); font-size: 11.5px; line-height: 1.65; }
+        .card-form { margin-top: auto; }
+
+        .input-wrap { position: relative; margin-bottom: 12px; }
+        .input-wrap svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--accent); pointer-events: none; }
+        .form-input { width: 100%; height: 45px; padding: 0 14px 0 43px; color: var(--ink); background: rgba(255,255,255,.76); border: 1px solid rgba(113, 94, 172, .17); border-radius: 12px; outline: none; font: 500 12px Inter, sans-serif; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+        .form-input::placeholder { color: #73798e; }
+        .form-input:focus { background: #fff; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent), transparent 90%); }
+
+        .btn-launch { width:100%;height:48px;margin-top:5px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:13px;color:#fff;background:linear-gradient(105deg,var(--accent),var(--accent2));box-shadow:0 12px 28px color-mix(in srgb,var(--accent),transparent 62%),inset 0 1px 0 rgba(255,255,255,.3);font:700 13px Inter,sans-serif;text-decoration:none;cursor:pointer;transition:transform .2s ease,filter .2s ease,box-shadow .2s ease; }
+        .btn-launch svg { width: 17px; transition: transform .2s ease; }
+        .btn-launch:hover { transform: translateY(-2px); filter: brightness(1.07); box-shadow: 0 14px 27px color-mix(in srgb, var(--accent), transparent 68%); }
+        .btn-launch:hover svg { transform: translateX(4px); }
+        .btn-launch:focus-visible, .form-input:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent), transparent 65%); outline-offset: 3px; }
+        #kiosk-launch-status { min-height: 16px; margin: 8px 4px 0; color: var(--muted); font-size: 10px; line-height: 1.35; text-align: center; }
+        .terminal-note { height: 102px; display: grid; place-items: center; margin-bottom: 12px; padding: 15px; border: 1px dashed rgba(220, 24, 120, .22); border-radius: 13px; color: #73798e; background: rgba(255,255,255,.42); font-size: 10.5px; line-height: 1.5; text-align: center; }
+        .terminal-note strong { display: block; color: #b01966; font-size: 11px; }
+
+        .security-strip { width:min(1100px,calc(100% - 34px));margin:20px auto 0;padding:18px 30px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.96);border-radius:22px;box-shadow:0 14px 38px rgba(70,50,130,.1);backdrop-filter:blur(18px);animation:reveal .55s .45s ease-out both; }
+        .security-item { display:flex;align-items:center;justify-content:center;gap:14px;color:#5f657d;font-size:11px;line-height:1.5; }
+        .security-item + .security-item { border-left: 1px solid var(--line); }
+        .security-item svg { width:32px;height:32px;color:#7354f6;padding:5px;border-radius:12px;background:#f4efff;box-shadow:0 6px 16px rgba(111,61,230,.13); }
+        .security-item strong { display:block;color:#2f334d;font-size:13px; }
+
+        .page-footer { margin-top: 14px; display: flex; justify-content: space-between; gap: 20px; color: #767b90; font-size: 9px; letter-spacing: .35px; text-transform: uppercase; }
+
+        @keyframes reveal { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+        @keyframes emblemIn { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+        @keyframes halo { 50% { transform: scale(1.045); opacity: .55; box-shadow: 0 0 55px rgba(67,166,255,.18); } }
+        @keyframes sweep { 0%, 55% { transform: translateX(-130%); } 80%, 100% { transform: translateX(130%); } }
+        @keyframes statusPulse { 50% { box-shadow: 0 0 0 6px rgba(22,160,100,0); } }
+        @keyframes drift { to { transform: translate(14px, -22px); opacity: .25; } }
+
+        @media (max-width: 1000px) {
+            .hero { margin-top: -20px; }
+            .hero-emblem { width:180px;height:180px; }
+            .hero-logo { width:170px;height:170px; }
+            .roles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .role-card:last-child { grid-column: 1 / -1; width: calc(50% - 11px); justify-self: center; }
+        }
+        @media (max-width: 680px) {
+            .page-shell { padding: 18px 16px; }
+            .brand-name { font-size: 14px; }
+            .brand-kicker { font-size: 8px; letter-spacing: 1px; }
+            .brand-logo { width: 45px; height: 45px; border-radius: 13px; }
+            .node-status { padding: 9px 11px; font-size: 0; }
+            .node-status strong { font-size: 10px; }
+            .hero { margin-top: 4px; }
+            .hero h1 { font-size: 27px; }
+            .roles-grid { grid-template-columns: 1fr; }
+            .role-card:last-child { grid-column: auto; width: auto; }
+            .security-strip { grid-template-columns:1fr; }
+            .security-item + .security-item { padding-top: 10px; border-left: 0; border-top: 1px solid var(--line); }
+            .page-footer { flex-direction: column; align-items: center; text-align: center; }
+            .circuit { display: none; }
+        }
+        @media (max-height: 800px) and (min-width: 1001px) {
+            .page-shell { padding-top: 18px; }
+            .hero { margin-top:-64px;margin-bottom:10px; }
+            .hero-emblem { width:175px;height:175px; }
+            .hero-logo { width:166px;height:166px; }
+            .hero h1 { font-size: 31px; }
+            .role-card { min-height:365px;padding-top:20px; }
+            .role-icon { width: 56px; height: 56px; margin-bottom: 10px; }
+            .card-copy p { margin-bottom: 12px; }
+            .security-strip { margin-top: 14px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-logo" aria-hidden="true"></div>
+    <div class="circuit circuit-left" aria-hidden="true"></div><div class="circuit circuit-right" aria-hidden="true"></div>
+    <i class="particle p1" aria-hidden="true"></i><i class="particle p2" aria-hidden="true"></i><i class="particle p3" aria-hidden="true"></i>
+    <div class="page-shell">
+        <header class="topbar">
+            <div class="brand">
+                <img src="logo2.png" alt="Zero Trust shield and lock logo" class="brand-logo">
+                <div><div class="brand-name">Zero Trust <span>Exam</span> Engine</div><div class="brand-kicker">NIVASHA ENTERPRISE PLATFORM</div></div>
+            </div>
+            <div class="node-status" id="node-status" role="status" aria-live="polite"><span class="node-dot" id="node-dot"></span>Node Status: <strong id="node-status-text">Checking…</strong></div>
+        </header>
+
+        <main>
+            <section class="hero" aria-labelledby="page-title">
+                <div class="hero-emblem"><img src="logo2.png" alt="" class="hero-logo"><span class="sweep" aria-hidden="true"></span></div>
+                <h1 id="page-title" class="visually-hidden">Zero Trust Exam Engine secure role selection</h1>
+                <div class="platform-label">Secure Examination Platform</div>
+                <div class="trust-metadata">Zero Trust <b>•</b> Encrypted <b>•</b> Verifiable <b>•</b> Tamper-Proof</div>
+            </section>
+
+            <section class="roles-grid" aria-label="Select an access role">
+                <article class="role-card">
+                    <span class="role-badge">Full Control</span>
+                    <div class="role-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5.5 20v-1.5A5.5 5.5 0 0 1 11 13h2"/><path d="m17.5 13 3 1v2.5c0 2.1-1.4 4-3 4.7-1.6-.7-3-2.6-3-4.7V14l3-1Z"/><path d="m16.3 17 1 1 1.7-2"/></svg></div>
+                    <div class="card-copy"><h2>1. Administrator</h2><p>Access the Admin Command Centre to manage students, staff, exams, security monitoring, forensic analysis, and system configuration.</p></div>
+                    <div class="card-form">
+                        <div class="input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="m4 7 8 6 8-6"/></svg><input id="admin-email" class="form-input" type="email" value="admin@nivasha.org" autocomplete="username" aria-label="Administrator email"></div>
+                        <div class="input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="admin-password" class="form-input" type="password" placeholder="Password" autocomplete="current-password" aria-label="Administrator password"></div>
+                        <button class="btn-launch" type="button" onclick="launchAdmin()"><span>Open Command Centre</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+                    </div>
+                </article>
+
+                <article class="role-card">
+                    <span class="role-badge">RBAC Protected</span>
+                    <div class="role-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20v-1.5A5.5 5.5 0 0 1 8.5 13h1A5.5 5.5 0 0 1 15 18.5V20M15 14h1.5a4.5 4.5 0 0 1 4.5 4.5V20"/></svg></div>
+                    <div class="card-copy"><h2>2. Staff Member</h2><p>Authorized staff access for question creation, review, exam control, security monitoring, and controlled final-question release.</p></div>
+                    <div class="card-form">
+                        <div class="input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg><input id="staff-id" class="form-input" type="text" placeholder="Permanent Staff ID" autocomplete="username" aria-label="Permanent Staff ID"></div>
+                        <div class="terminal-note" style="height:58px;margin-bottom:12px;border-color:rgba(40,104,255,.2);color:#52607c;"><div><strong style="color:#245fd7;">PERMANENT STAFF ID</strong>Administrator-issued credential. No password required.</div></div>
+                        <button class="btn-launch" type="button" onclick="launchStaff()"><span>Enter Workspace</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+                    </div>
+                </article>
+
+                <article class="role-card">
+                    <span class="role-badge">Kiosk Terminal</span>
+                    <div class="role-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></div>
+                    <div class="card-copy"><h2>3. Student Candidate</h2><p>Launch the secure examination terminal, then enter your registered Student UUID to begin the examination.</p></div>
+                    <div class="card-form">
+                        <div class="terminal-note"><div><strong>UUID VERIFIED IN SECURE KIOSK</strong>Your identity is entered and validated inside the locked examination environment.</div></div>
+                        <a href="nivasha-exam://student" class="btn-launch" onclick="launchStudentKiosk()"><span>Launch Student Kiosk</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+                    </div>
+                </article>
+            </section>
+        </main>
+
+        <section class="security-strip" aria-label="Security capabilities">
+            <div class="security-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><strong>AES-256</strong>Payload Encryption</span></div>
+            <div class="security-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><span><strong>RSA-4096</strong>Security</span></div>
+            <div class="security-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span><strong>3-Layer Forensics</strong>Traceable Exams</span></div>
+        </section>
+        <footer class="page-footer"><span>Zero Trust Exam Engine</span><span>Secure Examination Platform</span><span>AES-256 · RSA-4096 · SHA-256 Receipts</span></footer>
+    </div>
+
+    <script>
+        async function refreshNodeStatus() {
+            const text = document.getElementById('node-status-text');
+            const dot = document.getElementById('node-dot');
+            try {
+                const response = await fetch('http://127.0.0.1:8080/api/v1/health', {cache:'no-store'});
+                if (!response.ok) throw new Error('offline');
+                text.textContent = 'Online (127.0.0.1:8080)';
+                dot.style.background = '#16a064';
+            } catch (_) {
+                text.textContent = 'Offline';
+                text.style.color = '#b42318';
+                dot.style.background = '#e5484d';
+            }
+        }
+        refreshNodeStatus();
+        setInterval(refreshNodeStatus, 15000);
+
+        // Role → first landing page (hash route in dashboard)
+        const ROLE_DEFAULT_ROUTE = {
+            'MAIN_ADMIN':        '#/dashboard',
+            'QUESTION_CREATOR':  '#/question-vault',
+            'QUESTION_REVIEWER': '#/question-vault',
+            'EXAM_CONTROLLER':   '#/dashboard',
+            'SECURITY_ADMIN':    '#/dashboard'
+        };
+
+        async function authenticateStaff(loginId, password, requiredRole, useEmail = false) {
+            if (!loginId || !loginId.trim()) throw new Error('Please enter your ' + (useEmail ? 'email address' : 'Staff ID'));
+            const isLocalLogin = location.protocol === 'file:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+            const apiRoot = isLocalLogin ? 'http://127.0.0.1:8080' : location.origin;
+            const response = await fetch(`${apiRoot}/api/v1/admin/auth/login`, {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(useEmail ? {email: loginId, password} : {staff_id: loginId})
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.detail || 'Authentication failed');
+            if (requiredRole && data.staff.role !== requiredRole) throw new Error('This account does not have administrator access');
+            sessionStorage.setItem('X_STAFF_TOKEN', data.token);
+            sessionStorage.setItem('X_STAFF_ROLE', data.staff.role);
+            sessionStorage.setItem('X_STAFF_NAME', data.staff.name);
+            // Navigate to the correct landing pane for this role
+            const landingRoute = ROLE_DEFAULT_ROUTE[data.staff.role] || '#/dashboard';
+            window.location.href = 'admin/dashboard.html' + landingRoute;
+        }
+
+        async function launchAdmin() {
+            const btn = document.querySelector('[onclick="launchAdmin()"]');
+            if (btn) btn.disabled = true;
+            try { await authenticateStaff(document.getElementById('admin-email').value, document.getElementById('admin-password').value, 'MAIN_ADMIN', true); }
+            catch (error) { alert(error.message); if (btn) btn.disabled = false; }
+        }
+
+        async function launchStaff() {
+            const staffId = document.getElementById('staff-id').value.trim();
+            if (!staffId) { alert('Please enter your Permanent Staff ID.'); return; }
+            const btn = document.querySelector('[onclick="launchStaff()"]');
+            if (btn) btn.disabled = true;
+            try { await authenticateStaff(staffId); }
+            catch (error) { alert(error.message); if (btn) btn.disabled = false; }
+        }
+
+        function launchStudentKiosk() {
+            // The installed Electron app owns this protocol. Browser-specific
+            // launch prompts are handled by the browser; this page does not
+            // show a misleading failure message underneath the Student card.
+            window.location.href = 'nivasha-exam://student';
+            return;
+
+            const status = document.getElementById('kiosk-launch-status');
+            if (status) status.textContent = '⏳ Opening the secure Electron kiosk…';
+
+            // Try the custom protocol
+            window.location.href = 'nivasha-exam://student';
+
+            // After a grace period, check if the page is still here (protocol worked = browser may navigate away or show dialog)
+            // If we're still on the page the protocol likely failed
+            setTimeout(() => {
+                if (status) {
+                    status.innerHTML = `
+                        <span style="color:#b42318;">⚠ Kiosk did not open.</span><br>
+                        Run the one-time setup then relaunch:<br>
+                        <code style="background:#f3f0ff;padding:2px 6px;border-radius:4px;font-size:10px;">npm run setup:kiosk</code>
+                        &nbsp;then&nbsp;
+                        <code style="background:#f3f0ff;padding:2px 6px;border-radius:4px;font-size:10px;">npm run kiosk</code>`;
+                }
+            }, 2500);
+        }
+    </script>
+</body>
+</html>

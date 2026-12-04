@@ -1,0 +1,23 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "backend/**",
+      "api/**",
+      "nivasha/**",
+      "tests/**",
+      ".git/**",
+      ".codex/**",
+      ".agents/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/dashboard/**",
+        "destination": "/admin/dashboard.html"
+      }
+    ]
+  }
+}

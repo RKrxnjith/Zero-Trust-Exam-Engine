@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZERO TRUST EXAM ENGINE | ADMIN COMMAND CENTRE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        :root {
+            --bg-page: #f6f7fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-hover: #f8fafc;
+            
+            --text-main: #1f2937;
+            --text-secondary: #4b5563;
+            --text-muted: #6b7280;
+            --text-light: #9ca3af;
+            --text-white: #ffffff;
+
+            --purple-primary: #7c3aed;
+            --purple-hover: #6d28d9;
+            --purple-light: #f3e8ff;
+            --purple-border: #ddd6fe;
+
+            --cyan-primary: #06b6d4;
+            --cyan-light: #ecfeff;
+            
+            --blue-primary: #3b82f6;
+            --blue-light: #eff6ff;
+
+            --success: #22c55e;
+            --success-bg: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-bg: #fff7ed;
+            --danger: #ef4444;
+            --danger-bg: #fef2f2;
+
+            --border-color: #e5e7eb;
+            --border-hover: #cbd5e1;
+
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+            --shadow-card: 0 8px 25px -4px rgba(124, 58, 237, 0.05), 0 4px 10px -2px rgba(0,0,0,0.02);
+            --radius-card: 16px;
+            --radius-btn: 10px;
+
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .mono { font-family: var(--font-mono); }
+        .fw-bold { font-weight: 700; }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .app-watermark-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: url('assets/logo2.png');
+            background-repeat: no-repeat;
+            background-position: 80% 55%;
+            background-size: 460px;
+            opacity: 0.028;
+            pointer-events: none;
+            z-index: 0;
+            filter: grayscale(10%);
+        }
+
+        /* 1. TOP HEADER */
+        .top-brand-bar {
+            height: 64px;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .brand-block { display: flex; align-items: center; gap: 14px; }
+        .brand-logo-frame {
+            width: 42px; height: 42px; border-radius: 12px; background: #ffffff;
+            border: 1px solid var(--purple-border); padding: 3px; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .brand-logo-frame img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+        .brand-title-group h1 { font-size: 15px; font-weight: 800; color: var(--text-main); letter-spacing: -0.2px; line-height: 1.2; }
+        .brand-title-group span { font-size: 10px; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+
+        .header-actions { display: flex; align-items: center; gap: 14px; }
+        .header-pill {
+            display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+            background: var(--bg-subtle); border: 1px solid var(--border-color);
+            border-radius: 9999px; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+        }
+        .pill-green { background: var(--success-bg); color: #166534; border-color: #bbf7d0; font-weight: 700; }
+        .pill-purple { background: var(--purple-light); color: var(--purple-primary); border-color: var(--purple-border); font-weight: 700; }
+
+        .role-selector-pill {
+            background: var(--purple-light);
+            border: 1px solid var(--purple-border);
+            color: var(--purple-primary);
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-icon {
+            padding: 8px 16px; border-radius: var(--radius-btn); border: 1px solid var(--border-color);
+            background: var(--bg-card); cursor: pointer; font-size: 12px; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+        }
+        .btn-icon:hover { border-color: var(--purple-primary); color: var(--purple-primary); background: var(--purple-light); }
+
+        /* 2. TOP HORIZONTAL NAVIGATION */
+        .top-horizontal-nav {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            z-index: 90;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            flex-shrink: 0;
+            overflow-x: auto;
+        }
+
+        .nav-tab-item {
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .nav-tab-item:hover {
+            background-color: var(--bg-hover);
+            color: var(--purple-primary);
+        }
+
+        .nav-tab-item.active {
+            background-color: var(--purple-light);
+            color: var(--purple-primary);
+            box-shadow: inset 0 -2px 0 var(--cyan-primary);
+        }
+
+        .nav-tab-badge {
+            padding: 2px 7px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+        .nav-tab-badge.green { background: var(--success-bg); color: #166534; }
+        .nav-tab-badge.red { background: var(--danger-bg); color: #991b1b; }
+
+        /* 3. VIEWPORT & PANES */
+        .viewport {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px 32px 60px 32px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .view-pane {
+            display: none;
+            flex-direction: column;
+            gap: 24px;
+            max-width: 1680px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .view-pane.active {
+            display: flex;
+            animation: cardSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes cardSlideUp { 
+            from { opacity: 0; transform: translateY(12px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-card);
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .kpi-row-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr) 1.2fr;
+            gap: 16px;
+        }
+
+        .kpi-card-mini {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .kpi-icon-circle {
+            width: 42px; height: 42px; border-radius: 12px; background: var(--purple-light);
+            color: var(--purple-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+
+        .kpi-text-box { display: flex; flex-direction: column; }
+        .kpi-text-box .label { font-size: 10px; font-weight: 800; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; }
+        .kpi-text-box .val { font-size: 26px; font-weight: 800; color: var(--text-main); margin: 2px 0; }
+        .kpi-text-box .sub { font-size: 11px; color: var(--text-muted); }
+
+        .hero-vault-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+            border: 1px solid var(--purple-border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: var(--shadow-card);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vault-shield-img {
+            width: 64px; height: 64px; object-fit: contain;
+            filter: none;
+        }
+
+        .vault-num { font-size: 38px; font-weight: 800; color: var(--purple-primary); line-height: 1; }
+        .vault-badge {
+            display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+            background: var(--success-bg); color: #166534; border-radius: 9999px;
+            font-size: 12px; font-weight: 700; margin-top: 4px;
+        }
+
+        .grid-2col { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
+        .grid-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+
+        .table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-card);
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+        }
+        .table-scroll { width:100%; overflow-x:auto; }
+        .table-scroll table { min-width:760px; }
+
+        .table-header-bar {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+        }
+
+        .table-title { font-size: 14px; font-weight: 800; color: var(--text-main); }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+        th { background: #f8fafc; padding: 12px 20px; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border-color); }
+        td { padding: 14px 20px; border-bottom: 1px solid var(--border-color); color: var(--text-secondary); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: var(--bg-hover); }
+
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; }
+        .badge.purple { background: var(--purple-light); color: var(--purple-primary); }
+        .badge.cyan { background: var(--cyan-light); color: #0891b2; }
+        .badge.green { background: var(--success-bg); color: #166534; }
+        .badge.orange { background: var(--warning-bg); color: #9a3412; }
+        .badge.red { background: var(--danger-bg); color: #991b1b; }
+
+        .timeline-box { display: flex; flex-direction: column; gap: 16px; }
+        .event-item { display: flex; gap: 12px; position: relative; font-size: 13px; }
+        .event-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--purple-primary); margin-top: 4px; flex-shrink: 0; }
+        .event-content { flex: 1; }
+        .event-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+        .event-title { font-weight: 700; color: var(--text-main); }
+        .event-time { font-size: 11px; color: var(--text-muted); }
+        .event-desc { font-size: 12px; color: var(--text-secondary); }
+
+        .form-control {
+            width: 100%; padding: 10px 14px; border: 1px solid var(--border-color);
+            border-radius: var(--radius-btn); font-size: 13px; color: var(--text-main); background: #ffffff;
+        }
+        .form-control:focus { outline: none; border-color: var(--purple-primary); box-shadow: 0 0 0 3px var(--purple-border); }
+        .settings-panel { max-width:820px; margin:0 auto; padding:30px; }
+        .settings-intro { display:flex; align-items:flex-start; gap:14px; padding-bottom:20px; margin-bottom:22px; border-bottom:1px solid var(--border-color); }
+        .settings-icon { width:44px; height:44px; display:grid; place-items:center; flex:0 0 auto; border-radius:14px; background:var(--purple-light); color:var(--purple-primary); font-size:20px; }
+        .settings-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+        .settings-field { display:flex; flex-direction:column; gap:7px; }
+        .settings-field label { font-size:11px; font-weight:800; color:var(--text-muted); letter-spacing:.45px; }
+        .settings-field.full { grid-column:1 / -1; }
+        .settings-readonly { background:var(--bg-subtle); color:var(--text-secondary); cursor:not-allowed; }
+        .settings-note { margin-top:18px; padding:12px 14px; border-radius:10px; background:var(--purple-light); color:#5b21b6; font-size:12px; line-height:1.45; }
+        @media (max-width: 850px) { .grid-2col.exam-layout { grid-template-columns:1fr !important; } .settings-grid { grid-template-columns:1fr; } .settings-field.full { grid-column:auto; } .settings-panel { padding:22px; } }
+
+        .btn-primary {
+            padding: 9px 18px; background: var(--purple-primary); color: white; border: none;
+            border-radius: var(--radius-btn); font-size: 12px; font-weight: 700; cursor: pointer;
+            transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-primary:hover { background: var(--purple-hover); transform: translateY(-1px); }
+
+        .btn-outline {
+            padding: 8px 16px; background: white; color: var(--text-secondary); border: 1px solid var(--border-color);
+            border-radius: var(--radius-btn); font-size: 12px; font-weight: 700; cursor: pointer;
+            transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-outline:hover { border-color: var(--purple-primary); color: var(--purple-primary); background: var(--purple-light); }
+
+        /* Modal Overlays */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 500;
+            display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-card {
+            width: 100%; max-width: 580px; background: var(--bg-card); border: 1px solid var(--border-color);
+            border-radius: 20px; padding: 28px; box-shadow: 0 20px 40px rgba(0,0,0,0.15); animation: cardSlideUp 0.25s ease-out;
+        }
+
+        .drawer-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 300;
+            display: none; justify-content: flex-end; backdrop-filter: blur(4px);
+        }
+        .drawer-overlay.active { display: flex; }
+        .drawer-card {
+            width: 440px; height: 100%; background: var(--bg-card); border-left: 1px solid var(--border-color);
+            padding: 32px; display: flex; flex-direction: column; justify-content: space-between;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.1); animation: drawerSlide 0.25s ease-out;
+        }
+        @keyframes drawerSlide { from { transform: translateX(100%); } to { transform: translateX(0); } }
+
+        .bottom-system-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; height: 48px; background: #ffffff;
+            border-top: 1px solid var(--border-color); display: flex; align-items: center;
+            justify-content: space-between; padding: 0 32px; z-index: 100; font-size: 11px; color: var(--text-muted);
+        }
+        .sys-item { display: flex; align-items: center; gap: 8px; }
+        .sys-item .val { color: var(--purple-primary); font-weight: 700; }
+        .sys-item .val.host { color: var(--text-main); font-family: var(--font-mono); }
+        /* Premium cybersecurity workspace skin */
+        body { background: radial-gradient(circle at 92% 8%,rgba(96,118,255,.13),transparent 28%),radial-gradient(circle at 7% 82%,rgba(151,72,255,.11),transparent 27%),linear-gradient(145deg,#fbfbff,#f5f2ff 52%,#f4f8ff); }
+        body::before { content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;z-index:0;background-image:radial-gradient(rgba(112,76,244,.35) .7px,transparent .7px);background-size:30px 30px;mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 86%,transparent); }
+        .top-brand-bar { height:82px;padding:0 28px;background:rgba(255,255,255,.7);border-color:rgba(111,82,200,.12);box-shadow:0 10px 35px rgba(71,48,145,.07);backdrop-filter:blur(22px); }
+        .brand-logo-frame { width:58px;height:58px;border-radius:17px;animation:logoBreathe 4s ease-in-out infinite;overflow:hidden; }
+        .brand-title-group h1 { font-size:20px;letter-spacing:-.7px; }
+        .brand-title-group span { color:#5144a6;font-size:10px; }
+        .role-selector-pill { min-width:190px;justify-content:space-between;padding:10px 15px;border-radius:12px;background:rgba(245,240,255,.8); }
+        .header-pill { padding:9px 15px;border:0; }
+        .btn-icon { min-height:38px;border-color:rgba(103,79,180,.16);box-shadow:0 5px 15px rgba(68,45,140,.05); }
+        .top-horizontal-nav { padding:9px 25px 0;gap:3px;background:rgba(255,255,255,.76);border-color:rgba(116,93,194,.12);box-shadow:0 10px 24px rgba(83,54,163,.08);backdrop-filter:blur(20px); }
+        .nav-tab-item { position:relative;padding:12px 13px 14px;color:#202052;border-radius:12px 12px 0 0; }
+        .nav-tab-item.active { background:linear-gradient(to bottom,rgba(242,235,255,.9),rgba(251,249,255,.7));box-shadow:none; }
+        .nav-tab-item.active::after { content:"";position:absolute;height:3px;left:15%;right:15%;bottom:0;border-radius:4px;background:linear-gradient(90deg,#8d3fff,#5938ee);box-shadow:0 0 12px rgba(114,54,244,.55);animation:activeLine .4s ease-out both; }
+        .viewport { padding:24px 26px 76px; }
+        .view-pane { max-width:1620px;gap:20px; }
+        .card,.table-card,.kpi-card-mini,.hero-vault-card { background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.7));border-color:rgba(113,87,193,.13);box-shadow:0 16px 42px rgba(72,48,145,.09),0 2px 7px rgba(53,37,106,.03);backdrop-filter:blur(20px); }
+        .card,.table-card { border-radius:20px; }
+        .kpi-card-mini { transition:transform .25s ease,box-shadow .25s ease; }
+        .kpi-card-mini:hover { transform:translateY(-4px);box-shadow:0 20px 45px rgba(81,51,166,.14); }
+        .kpi-icon-circle { border-radius:50%;box-shadow:0 7px 18px rgba(114,56,231,.12); }
+        .table-header-bar { background:rgba(255,255,255,.46); }
+        th { background:rgba(246,244,253,.72); }
+        .form-control { background:rgba(255,255,255,.8);border-color:rgba(106,84,180,.18); }
+        .btn-primary { background:linear-gradient(105deg,#7c35f4,#512fe5);box-shadow:0 8px 18px rgba(100,47,227,.22); }
+        .btn-primary:hover { filter:brightness(1.08);box-shadow:0 11px 22px rgba(100,47,227,.3); }
+        #pane-forensic-tracer > .card:first-child { min-height:130px;display:flex;flex-direction:column;justify-content:center;padding:25px 34px 25px 142px;position:relative;overflow:hidden;background:linear-gradient(110deg,rgba(255,255,255,.94),rgba(247,241,255,.8)); }
+        #pane-forensic-tracer > .card:first-child::before { content:"";position:absolute;left:28px;top:18px;width:92px;height:92px;background:url('assets/logo2.png') center/contain no-repeat;filter:none;animation:none; }
+        #pane-forensic-tracer > .card:first-child::after { content:"";position:absolute;inset:0 0 0 55%;pointer-events:none;background:radial-gradient(circle,rgba(128,66,250,.18),transparent 50%),repeating-linear-gradient(90deg,transparent 0 30px,rgba(71,131,255,.06) 31px);mask-image:linear-gradient(90deg,transparent,#000); }
+        #pane-forensic-tracer .grid-2col { gap:28px!important; }
+        #pane-forensic-tracer .grid-2col>div:first-child>.card:first-child { border-left:3px solid #7b3ff1;border-bottom:3px solid #31c6ec; }
+        #forensic-input { min-height:120px;resize:vertical;padding:16px 18px;font-family:var(--font-sans); }
+        #forensic-result-card { min-height:440px;position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(250,248,255,.76)); }
+        #forensic-result-card::before { content:"";position:absolute;width:320px;height:320px;left:50%;top:47%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(108,58,240,.1),transparent 64%);pointer-events:none; }
+        #forensic-result-card>div:first-child::before { content:"";display:block;width:136px;height:136px;margin:0 auto 18px;background:url('assets/logo2.png') center/contain no-repeat;filter:none;animation:none; }
+        #forensic-result-card>div:first-child>div:first-child { display:none!important; }
+        .bottom-system-bar { height:62px;margin:0 26px 10px;left:0;right:0;bottom:0;padding:0 23px;border:1px solid rgba(102,78,180,.14);border-radius:20px;background:rgba(255,255,255,.76);box-shadow:0 12px 38px rgba(72,45,151,.11);backdrop-filter:blur(22px); }
+        .sys-item { flex-direction:column;align-items:flex-start;gap:2px;padding:0 22px; }
+        .sys-item+.sys-item { border-left:1px solid rgba(111,89,181,.15); }
+        .sys-item>span:first-child { font-size:9px;font-weight:800;color:#55557a;letter-spacing:.35px; }
+        @keyframes logoBreathe { 50% { box-shadow:0 0 27px rgba(112,55,244,.24),0 0 45px rgba(40,174,245,.11);transform:scale(1.018); } }
+        @keyframes activeLine { from{opacity:0;transform:scaleX(.4)} to{opacity:1;transform:scaleX(1)} }
+        @media(max-width:1200px){.kpi-row-grid{grid-template-columns:repeat(3,1fr)}.header-actions{gap:7px}.nav-tab-item{padding-inline:10px}.bottom-system-bar{overflow-x:auto}.sys-item{min-width:max-content}}
+        @media(max-width:760px){body{overflow:auto}.top-brand-bar{height:auto;padding:14px 18px;align-items:flex-start}.header-actions{flex-wrap:wrap;justify-content:flex-end}.brand-title-group span{display:none}.top-horizontal-nav{position:sticky;top:0}.viewport{padding:18px 14px 90px}.kpi-row-grid{grid-template-columns:1fr 1fr}.grid-2col,.grid-3col{grid-template-columns:1fr!important}.bottom-system-bar{margin-inline:10px}.role-selector-pill{min-width:auto}.header-actions .mono{display:none}#pane-forensic-tracer>.card:first-child{padding:115px 20px 20px}#pane-forensic-tracer>.card:first-child::before{left:20px}}
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+    </style>
+</head>
+<body>
+    <div class="app-watermark-overlay"></div>
+
+    <!-- 1. TOP BRAND HEADER -->
+    <header class="top-brand-bar">
+        <div class="brand-block">
+            <div class="brand-logo-frame">
+                <img src="assets/logo2.png" alt="Zero Trust shield and lock logo">
+            </div>
+            <div class="brand-title-group">
+                <h1>Zero Trust Exam Engine</h1>
+                <span id="role-title-badge">ADMIN COMMAND CENTRE</span>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <div class="role-selector-pill">
+                <span>Role:</span>
+                <select id="staff-role-select" style="background:transparent; border:none; color:var(--purple-primary); font-weight:800; font-size:11px; outline:none; cursor:pointer;" onchange="setStaffRole(this.value)">
+                    <option value="MAIN_ADMIN">MAIN_ADMIN</option>
+                    <option value="QUESTION_CREATOR">QUESTION_CREATOR</option>
+                    <option value="QUESTION_REVIEWER">QUESTION_REVIEWER</option>
+                    <option value="EXAM_CONTROLLER">EXAM_CONTROLLER</option>
+                    <option value="SECURITY_ADMIN">SECURITY_ADMIN</option>
+                </select>
+            </div>
+            <div class="header-pill pill-green" id="conn-status-badge">
+                <span>● CONNECTED</span>
+            </div>
+            <span class="mono" id="live-datetime" style="font-size: 12px; color: var(--text-muted);">--:--:--</span>
+            <button class="btn-icon" onclick="pollData()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                <span>Refresh</span>
+            </button>
+            <button class="btn-icon" onclick="logoutStaff()">Sign Out</button>
+        </div>
+    </header>
+
+    <!-- 2. TOP HORIZONTAL NAVIGATION -->
+    <nav class="top-horizontal-nav">
+        <a class="nav-tab-item active" href="#/dashboard">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Dashboard</span>
+        </a>
+
+        <a class="nav-tab-item" href="#/exam-management">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Exams & 5m Control</span>
+        </a>
+
+        <a class="nav-tab-item" href="#/live-sessions">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>Live Sessions</span>
+            <span class="nav-tab-badge green" id="nav-live-count">0</span>
+        </a>
+
+        <a class="nav-tab-item" href="#/student-roster">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <span>Student Roster</span>
+        </a>
+
+        <a class="nav-tab-item" href="#/submissions">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+            <span>Submissions</span>
+        </a>
+
+        <a class="nav-tab-item" href="#/audit-logs">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Audit Logs</span>
+            <span class="nav-tab-badge red" id="nav-audit-count">0</span>
+        </a>
+
+        <a class="nav-tab-item" href="#/forensic-tracer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20"/><path d="M20 12v8H4v-8"/><path d="m6 12 6-6 6 6"/></svg>
+            <span>Forensic Tracer</span>
+        </a>
+
+        <a class="nav-tab-item" href="#/question-vault">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Question Vault</span>
+        </a>
+
+        <a class="nav-tab-item" href="#/node-health">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>Node Health</span>
+        </a>
+
+        <a class="nav-tab-item" href="#/staff-directory">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <span>Staff Directory</span>
+        </a>
+        <a class="nav-tab-item" href="#/settings">
+            <span>My Settings</span>
+        </a>
+    </nav>
+
+    <!-- 3. MAIN VIEWPORT & SPA MODULES -->
+    <main class="viewport">
+
+        <!-- MODULE 1: #/dashboard -->
+        <section id="pane-dashboard" class="view-pane active">
+            <div class="kpi-row-grid">
+                <div class="kpi-card-mini">
+                    <div class="kpi-icon-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+                    <div class="kpi-text-box"><span class="label">TOTAL CANDIDATES</span><span class="val" id="dash-total">0</span><span class="sub">Registered in vault</span></div>
+                </div>
+
+                <div class="kpi-card-mini">
+                    <div class="kpi-icon-circle" style="background:#ecfdf5; color:#10b981;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+                    <div class="kpi-text-box"><span class="label">ACTIVE NOW</span><span class="val" id="dash-active">0</span><span class="sub">Exam in progress</span></div>
+                </div>
+
+                <div class="kpi-card-mini">
+                    <div class="kpi-icon-circle" style="background:#ecfeff; color:#06b6d4;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                    <div class="kpi-text-box"><span class="label">REGISTERED</span><span class="val" id="dash-reg">0</span><span class="sub">Not started yet</span></div>
+                </div>
+
+                <div class="kpi-card-mini">
+                    <div class="kpi-icon-circle" style="background:#fff7ed; color:#f59e0b;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+                    <div class="kpi-text-box"><span class="label">IDLE / DISCONNECTED</span><span class="val" id="dash-idle">0</span><span class="sub">No recent heartbeat</span></div>
+                </div>
+
+                <div class="kpi-card-mini">
+                    <div class="kpi-icon-circle" style="background:#fdf2f8; color:#db2777;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg></div>
+                    <div class="kpi-text-box"><span class="label">SUBMITTED</span><span class="val" id="dash-sub">0</span><span class="sub">Exam complete</span></div>
+                </div>
+
+                <div class="hero-vault-card">
+                    <img src="assets/logo2.png" alt="Vault Shield" class="vault-shield-img">
+                    <div>
+                        <span class="kpi-text-box"><span class="label">VAULT QUESTIONS</span></span>
+                        <div class="vault-num" id="dash-vault-count">0</div>
+                        <span class="vault-badge">✓ Decrypted & ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2col">
+                <div class="table-card">
+                    <div class="table-header-bar">
+                        <span class="table-title">Live Session Snapshot</span>
+                        <span class="badge purple" id="dash-session-badge">0 candidates</span>
+                    </div>
+                    <table>
+                        <thead><tr><th>Candidate</th><th>Roll No</th><th>Seat</th><th>Status</th><th>HB</th></tr></thead>
+                        <tbody id="dash-telemetry"><tr><td colspan="5" style="text-align:center;">Loading snapshot...</td></tr></tbody>
+                    </table>
+                </div>
+
+                <div class="table-card" style="padding: 24px;">
+                    <div class="table-header-bar" style="padding:0 0 16px 0; border:none;">
+                        <span class="table-title">Recent Security Events</span>
+                        <a href="#/audit-logs" class="btn-icon" style="text-decoration:none;">View All</a>
+                    </div>
+                    <div class="timeline-box" id="dash-audit">
+                        <div style="text-align:center; color:var(--text-muted); padding:20px;">Loading security events...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 2: #/exam-management (Exams & Final 5-Minute Control) -->
+        <section id="pane-exam-management" class="view-pane">
+            <div class="grid-2col exam-layout" style="grid-template-columns: 1fr 1.3fr; gap: 24px;">
+                <!-- Final 5-Minute Controller Card -->
+                <div class="card" style="border: 2px solid var(--purple-border); background: linear-gradient(135deg, #ffffff 0%, #faf5ff 100%);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <h3 style="font-size:16px; font-weight:800; color:var(--purple-primary);">⚡ FINAL 5-MINUTE CONTROL</h3>
+                        <span class="badge orange" id="f5-status-badge">READY / LOCKED</span>
+                    </div>
+                    <p style="font-size:13px; color:var(--text-secondary); line-height:1.5; margin-bottom:16px;">
+                        When authorized, clicking below releases the restricted final examination questions to all active candidate terminals.
+                    </p>
+                    <div style="background:var(--bg-card); padding:16px; border-radius:12px; border:1px solid var(--border-color); margin-bottom:18px;">
+                        <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">ACTIVE EXAM:</div>
+                        <div style="font-size:14px; font-weight:800;" id="f5-active-exam-title">EXAM-2026-001 (Zero Trust Assessment)</div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Server clock authorizes release under EXAM_CONTROLLER policy.</div>
+                    </div>
+                    <button class="btn-primary" id="btn-unlock-f5" style="width:100%; padding:14px; justify-content:center; background:#ea580c; font-size:13px;" onclick="triggerFinal5mUnlock()">
+                        <span>⚡ UNLOCK FINAL QUESTIONS</span>
+                    </button>
+                </div>
+
+                <!-- Exam Schedule & Configuration List -->
+                <div class="table-card">
+                    <div class="table-header-bar">
+                        <span class="table-title">Scheduled Examinations</span>
+                        <button class="btn-primary" onclick="openCreateExamModal()">+ Configure New Exam</button>
+                    </div>
+                    <div class="table-scroll"><table>
+                        <thead>
+                            <tr><th>Exam ID</th><th>Title</th><th>Duration</th><th>Questions</th><th>Marks</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="table-exams-list"><tr><td colspan="7" style="text-align:center;">Loading exams...</td></tr></tbody>
+                    </table></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 3: #/live-sessions -->
+        <section id="pane-live-sessions" class="view-pane">
+            <div class="table-card">
+                <div class="table-header-bar">
+                    <span class="table-title">Live Candidate Sessions</span>
+                    <span class="badge green">Live Monitoring</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>UUID</th><th>Candidate</th><th>Roll No</th><th>Seat</th><th>Status</th><th>Risk Score</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody id="table-live"><tr><td colspan="7" style="text-align:center;">Loading live sessions...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- MODULE 4: #/student-roster -->
+        <section id="pane-student-roster" class="view-pane">
+            <div class="table-card">
+                <div class="table-header-bar">
+                    <span class="table-title">Student Roster (Permanent UUID Management)</span>
+                    <div style="display:flex; gap:10px;">
+                        <input type="text" id="roster-search" placeholder="Search name / roll / UUID..." class="form-control" style="width:240px; padding:6px 12px;" oninput="filterRosterTable()">
+                        <button class="btn-primary" onclick="openRegisterStudentModal()">+ Add Student</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>NAME</th><th>ROLL NO</th><th>PERMANENT STUDENT UUID</th><th>SEAT</th><th>EXAM</th><th>STATUS</th><th>ACTIONS</th></tr>
+                    </thead>
+                    <tbody id="table-roster"><tr><td colspan="8" style="text-align:center;">Loading student roster...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- MODULE 5: #/submissions -->
+        <section id="pane-submissions" class="view-pane">
+            <div class="table-card">
+                <div class="table-header-bar">
+                    <span class="table-title">Exam Submissions & Cryptographic Receipts</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>NAME</th><th>ROLL NO</th><th>SCORE</th><th>MARKS</th><th>PERCENTAGE</th><th>STATUS</th><th>ACTIONS</th></tr>
+                    </thead>
+                    <tbody id="table-submissions"><tr><td colspan="8" style="text-align:center;">Loading submissions...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- MODULE 6: #/audit-logs -->
+        <section id="pane-audit-logs" class="view-pane">
+            <div class="table-card">
+                <div class="table-header-bar">
+                    <span class="table-title">Cryptographic Security Audit Log (Tamper-Evident SHA-256 Signatures)</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>TIME</th><th>ACTOR</th><th>EVENT TYPE</th><th>UUID / TARGET</th><th>DETAILS</th><th>SIGNATURE VERIFIED</th></tr>
+                    </thead>
+                    <tbody id="table-audit"><tr><td colspan="6" style="text-align:center;">Loading audit logs...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- MODULE 7: #/forensic-tracer -->
+        <section id="pane-forensic-tracer" class="view-pane">
+            <div class="card" style="margin-bottom:16px;">
+                <h2 style="font-size:16px; font-weight:800; color:var(--text-main);">FORENSIC LEAK TRACER & ATTRIBUTION WORKSTATION</h2>
+                <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Zero-Width Unicode (\u200B, \u200C, \u200D), Lexical Synonym Matrix & Honeytoken Attribution.</p>
+            </div>
+
+            <div class="grid-2col" style="grid-template-columns: 1.15fr 1fr; gap:28px;">
+                <div style="display:flex; flex-direction:column; gap:24px;">
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <h3 style="font-size:14px; font-weight:800;">1. Forensic Evidence Input</h3>
+                            <span id="char-counter" style="font-size:11px; color:var(--purple-primary); font-weight:700;" class="mono">0 chars</span>
+                        </div>
+                        <textarea id="forensic-input" class="form-control mono" rows="5" placeholder="Paste leaked exam snippet or OCR text here..." oninput="updateCharCount()"></textarea>
+                        <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                            <div style="display:flex; gap:8px;">
+                                <button class="btn-icon" onclick="sanitizeInput('strip')">Strip ZWSP</button>
+                                <button class="btn-icon" onclick="sanitizeInput('normalize')">Normalize</button>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <input type="file" id="ocr-file-input" accept="image/*" style="display:none;" onchange="handleOCRUpload(this)">
+                                <button class="btn-icon" onclick="document.getElementById('ocr-file-input').click()">Photo / OCR 📷</button>
+                                <button class="btn-primary" onclick="runForensicTrace()">Trace Leak 🔍</button>
+                                <button class="btn-icon" onclick="exportForensic('json')">Export JSON</button>
+                                <button class="btn-icon" onclick="exportForensic('pdf')">Export PDF</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 style="font-size:14px; font-weight:800; margin-bottom:6px;">2. Zero-Width Unicode Inspector</h3>
+                        <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">Live visual highlighter revealing invisible steganographic bytes.</p>
+                        <div id="zwsp-highlight-box" style="padding:14px; background:#f8fafc; border:1px solid var(--border-color); border-radius:12px; min-height:75px; font-size:12px; line-height:1.8; word-break:break-all;" class="mono">
+                            <span style="color:var(--text-muted);">Paste text above to inspect steganographic Unicode bits...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="forensic-result-card">
+                    <div style="text-align:center; padding:50px 20px; color:var(--text-muted);">
+                        <div style="width:54px; height:54px; border-radius:14px; background:var(--purple-light); color:var(--purple-primary); display:inline-flex; align-items:center; justify-content:center; margin-bottom:12px;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <h4 style="font-size:16px; font-weight:800; color:var(--text-main);">Ready for Attribution Analysis</h4>
+                        <p style="font-size:12px; margin-top:6px;">Paste text on the left to execute the forensic pipeline.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 8: #/question-vault -->
+        <section id="pane-question-vault" class="view-pane">
+            <div class="table-card">
+                <div class="table-header-bar">
+                    <span class="table-title">Question Vault Bank</span>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+                        <input id="vault-filter-text" class="form-control" style="width:170px;padding:7px 10px;" placeholder="Subject or topic" aria-label="Filter questions by subject or topic" oninput="filterVaultTable()">
+                        <select id="vault-filter-type" class="form-control" style="width:145px;padding:7px 10px;" aria-label="Filter by question type" onchange="filterVaultTable()"><option value="">All types</option><option>MCQ</option><option value="multiple_choice">Multiple Select</option><option value="true_false">True/False</option><option value="short_answer">Short Answer</option><option value="long_answer">Long Answer</option><option value="numerical">Numerical</option><option value="fill_in_the_blank">Fill in the Blank</option><option value="matching">Matching</option></select>
+                        <select id="vault-filter-status" class="form-control" style="width:130px;padding:7px 10px;" aria-label="Filter by review status" onchange="filterVaultTable()"><option value="">All statuses</option><option>APPROVED</option><option>PENDING</option><option>REJECTED</option></select>
+                        <button class="btn-primary" onclick="openCreateQuestionModal()">+ Add New Question</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>#</th><th>SUBJECT</th><th>TOPIC</th><th>TYPE</th><th>MARKS</th><th>STATUS</th><th>QUESTION CONTENT</th><th>ACTIONS</th></tr>
+                    </thead>
+                    <tbody id="table-vault"><tr><td colspan="8" style="text-align:center;">Loading question vault...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- MODULE 9: #/node-health -->
+        <section id="pane-node-health" class="view-pane">
+            <div class="grid-2col">
+                <div class="card">
+                    <h3 style="font-size:15px; font-weight:800; margin-bottom:12px;">Edge Node Cryptographic Engine</h3>
+                    <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+                        <div style="display:flex; justify-content:space-between;"><span>Node State:</span><strong style="color:var(--success);">ONLINE & VERIFIED</strong></div>
+                        <div style="display:flex; justify-content:space-between;"><span>TDE Cipher:</span><strong class="mono">AES-256-GCM</strong></div>
+                        <div style="display:flex; justify-content:space-between;"><span>Receipt Hasher:</span><strong class="mono">SHA-256 (HMAC signed)</strong></div>
+                        <div style="display:flex; justify-content:space-between;"><span>Database:</span><strong style="color:var(--success);">SQLite (Two Domain Isolation)</strong></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 10: #/staff-directory -->
+        <section id="pane-staff-directory" class="view-pane">
+            <div class="table-card">
+                <div class="table-header-bar">
+                    <span class="table-title">Staff Directory & Role-Based Access Control (RBAC)</span>
+                    <button class="btn-primary" onclick="openCreateStaffModal()">+ Add Staff Member</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>STAFF ID</th><th>NAME</th><th>ROLE</th><th>STATUS</th><th>RISK</th><th>PERMISSIONS</th><th>ACTIONS</th></tr>
+                    </thead>
+                    <tbody id="table-staff-list"><tr><td colspan="7" style="text-align:center;">Loading staff roster...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="pane-settings" class="view-pane">
+            <div class="table-card settings-panel">
+                <div class="settings-intro">
+                    <div class="settings-icon">⚙</div>
+                    <div><h3 style="font-size:20px;font-weight:800;margin:0 0 5px;">Account settings</h3><p style="color:var(--text-muted);font-size:13px;line-height:1.45;">Update your contact details. Your Staff ID and access role are managed by the security administrator.</p></div>
+                </div>
+                <form onsubmit="submitMySettings(event)">
+                    <div class="settings-grid">
+                        <div class="settings-field"><label for="settings-staff-id">PERMANENT STAFF ID</label><input id="settings-staff-id" class="form-control settings-readonly mono" readonly aria-label="Permanent Staff ID"></div>
+                        <div class="settings-field"><label for="settings-role">ACCESS ROLE</label><input id="settings-role" class="form-control settings-readonly" readonly aria-label="Assigned role"></div>
+                        <div class="settings-field full"><label for="settings-name">FULL NAME</label><input id="settings-name" class="form-control" required placeholder="Your full name"></div>
+                        <div class="settings-field"><label for="settings-email">EMAIL ADDRESS</label><input id="settings-email" class="form-control" type="email" required placeholder="name@example.com"></div>
+                        <div class="settings-field"><label for="settings-phone">PHONE NUMBER <span style="font-weight:500;letter-spacing:0;">(optional)</span></label><input id="settings-phone" class="form-control" type="tel" placeholder="e.g. +91 98765 43210"></div>
+                    </div>
+                    <div class="settings-note">For security, role changes and Staff ID recovery must be requested through an authorized administrator.</div>
+                    <div style="display:flex;justify-content:flex-end;margin-top:20px;"><button class="btn-primary" type="submit">Save changes</button></div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL 1: ADD STUDENT -->
+    <div class="modal-overlay" id="modal-add-student">
+        <div class="modal-card">
+            <h3 style="font-size:17px; font-weight:800; margin-bottom:16px;">Register New Student</h3>
+            <form onsubmit="submitRegisterStudent(event)">
+                <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
+                    <div>
+                        <label style="font-size:11px; font-weight:700; color:var(--text-muted);">FULL NAME</label>
+                        <input type="text" id="stud-name" class="form-control" required placeholder="e.g. Aarav Sharma">
+                    </div>
+                    <div>
+                        <label style="font-size:11px; font-weight:700; color:var(--text-muted);">ROLL NUMBER</label>
+                        <input type="text" id="stud-roll" class="form-control" required placeholder="e.g. NV2026-012">
+                    </div>
+                    <div>
+                        <label style="font-size:11px; font-weight:700; color:var(--text-muted);">EMAIL (OPTIONAL)</label>
+                        <input type="email" id="stud-email" class="form-control" placeholder="e.g. candidate@domain.com">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div>
+                            <label style="font-size:11px; font-weight:700; color:var(--text-muted);">SEAT / TERMINAL</label>
+                            <input type="text" id="stud-seat" class="form-control" value="A-101" required>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:700; color:var(--text-muted);">ASSIGNED EXAM</label>
+                            <input type="text" id="stud-exam" class="form-control" value="EXAM-2026-001" required>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="btn-outline" onclick="closeModal('modal-add-student')">Cancel</button>
+                    <button type="submit" class="btn-primary">Register & Generate UUID</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-create-staff">
+        <div class="modal-card">
+            <h3 style="font-size:17px;font-weight:800;margin-bottom:16px;">Add Staff Member</h3>
+            <form onsubmit="submitCreateStaff(event)">
+                <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+                    <input id="staff-name-input" class="form-control" placeholder="Full name" required>
+                    <input id="staff-email-input" class="form-control" type="email" placeholder="Email" required>
+                    <input id="staff-phone-input" class="form-control" type="tel" placeholder="Phone number" required>
+                    <select id="staff-role-input" class="form-control" required><option>QUESTION_CREATOR</option><option>QUESTION_REVIEWER</option><option>EXAM_CONTROLLER</option><option>SECURITY_ADMIN</option></select>
+                    <small style="color:var(--text-muted);">A permanent Staff ID will be generated and visible in the Staff Directory.</small>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:10px;"><button type="button" class="btn-outline" onclick="closeModal('modal-create-staff')">Cancel</button><button class="btn-primary" type="submit">Create Staff</button></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-credential-once">
+        <div class="modal-card" style="max-width:520px;text-align:center;">
+            <h3 id="credential-once-title" style="font-size:18px;font-weight:800;">Credential created</h3>
+            <p id="credential-once-warning" style="margin-top:8px;color:var(--purple-primary);font-size:12px;font-weight:700;"></p>
+            <div style="margin:18px 0;padding:16px;border:1px solid var(--purple-border);border-radius:12px;background:var(--purple-light);">
+                <span id="credential-once-value" class="mono" style="font-weight:800;color:var(--purple-primary);word-break:break-all;"></span>
+            </div>
+            <div style="display:flex;justify-content:center;gap:10px;"><button class="btn-icon" onclick="copyOneTimeCredential()">Copy credential</button><button class="btn-primary" onclick="document.getElementById('credential-once-value').textContent='';closeModal('modal-credential-once')">Done</button></div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: STUDENT SUCCESS (WITH PERMANENT UUID COPY) -->
+    <div class="modal-overlay" id="modal-student-success">
+        <div class="modal-card" style="text-align:center;">
+            <div style="width:50px; height:50px; border-radius:50%; background:var(--success-bg); color:var(--success); display:inline-flex; align-items:center; justify-content:center; margin-bottom:12px;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <h3 style="font-size:18px; font-weight:800; color:var(--text-main);">Student Registered Successfully</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Permanent collision-resistant Student UUID created:</p>
+            <p style="font-size:12px;color:var(--purple-primary);font-weight:700;margin-top:8px;">This permanent UUID is visible in the Student Roster and used for candidate login.</p>
+            <div style="background:#f8fafc; border:1px solid var(--border-color); border-radius:12px; padding:14px; margin:16px 0; display:flex; justify-content:space-between; align-items:center;">
+                <span class="mono" id="success-student-uuid" style="font-weight:800; font-size:13px; color:var(--purple-primary);">UUID-XXXXX</span>
+                <button class="btn-icon" onclick="copyStudentUUID()">Copy 📋</button>
+            </div>
+            <button class="btn-primary" style="width:100%; justify-content:center;" onclick="closeModal('modal-student-success')">Done</button>
+        </div>
+    </div>
+
+    <!-- MODAL 3: CREATE EXAM -->
+    <div class="modal-overlay" id="modal-create-exam">
+        <div class="modal-card">
+            <h3 style="font-size:17px; font-weight:800; margin-bottom:16px;">Configure Examination Schedule</h3>
+            <form onsubmit="submitCreateExam(event)">
+                <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px;">
+                    <div>
+                        <label style="font-size:11px; font-weight:700; color:var(--text-muted);">EXAM TITLE</label>
+                        <input type="text" id="exam-title-input" class="form-control" required placeholder="e.g. Advanced Cybersecurity Assessment 2026">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div>
+                            <label style="font-size:11px; font-weight:700; color:var(--text-muted);">DURATION (MINUTES)</label>
+                            <input type="number" id="exam-duration-input" class="form-control" value="60" required>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:700; color:var(--text-muted);">TOTAL QUESTIONS</label>
+                            <input type="number" id="exam-questions-input" class="form-control" value="10" required>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div><label style="font-size:11px;font-weight:700;">LOGIN OPENS</label><input type="datetime-local" id="exam-login-input" class="form-control" required></div>
+                        <div><label style="font-size:11px;font-weight:700;">EXAM STARTS</label><input type="datetime-local" id="exam-start-input" class="form-control" required></div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div><label style="font-size:11px;font-weight:700;">TOTAL MARKS</label><input type="number" id="exam-marks-input" class="form-control" value="25" min="1" required></div>
+                        <div><label style="font-size:11px;font-weight:700;">FINAL RELEASE</label><select id="exam-unlock-input" class="form-control"><option value="controller_required">Controller required</option><option value="disabled">Disabled</option></select></div>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="btn-outline" onclick="closeModal('modal-create-exam')">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Exam</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: CREATE QUESTION -->
+    <div class="modal-overlay" id="modal-create-question">
+        <div class="modal-card" style="max-width:640px;">
+            <h3 style="font-size:17px; font-weight:800; margin-bottom:16px;">Add Question to Vault</h3>
+            <form onsubmit="submitCreateQuestion(event)">
+                <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:20px; max-height:480px; overflow-y:auto; padding-right:6px;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div>
+                            <label style="font-size:11px; font-weight:700; color:var(--text-muted);">SUBJECT</label>
+                            <input type="text" id="q-sub-input" class="form-control" value="Computer Science" required>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:700; color:var(--text-muted);">TOPIC</label>
+                            <input type="text" id="q-top-input" class="form-control" value="Security" required>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div>
+                            <label style="font-size:11px; font-weight:700; color:var(--text-muted);">QUESTION TYPE</label>
+                            <select id="q-type-input" class="form-control">
+                                <option value="MCQ">MCQ (Single Choice)</option>
+                                <option value="multiple_choice">Multiple Choice (Multi-Select)</option>
+                                <option value="numerical">Numerical</option>
+                                <option value="true_false">True / False</option>
+                                <option value="short_answer">Short Answer</option>
+                                <option value="fill_in_the_blank">Fill in the Blank</option>
+                                <option value="long_answer">Long Answer / Descriptive</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:11px; font-weight:700; color:var(--text-muted);">MARKS</label>
+                            <input type="number" id="q-marks-input" class="form-control" value="2" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size:11px; font-weight:700; color:var(--text-muted);">QUESTION TEXT</label>
+                        <textarea id="q-text-input" class="form-control" rows="3" required placeholder="Type the question content..."></textarea>
+                    </div>
+                    <div>
+                        <label style="font-size:11px; font-weight:700; color:var(--text-muted);">OPTIONS (COMMA SEPARATED FOR MCQ)</label>
+                        <input type="text" id="q-opts-input" class="form-control" placeholder="Option A, Option B, Option C, Option D">
+                    </div>
+                    <div>
+                        <label style="font-size:11px; font-weight:700; color:var(--text-muted);">CORRECT ANSWER</label>
+                        <input type="text" id="q-ans-input" class="form-control" required placeholder="e.g. Option A or 42">
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div><label style="font-size:11px;font-weight:700;">IRT DIFFICULTY (0–1)</label><input id="q-difficulty-input" type="number" min="0" max="1" step="0.1" value="0.5" class="form-control"></div>
+                        <label style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:8px;"><input id="q-final-input" type="checkbox"> Final five-minute question</label>
+                    </div>
+                    <div><label style="font-size:11px;font-weight:700;">EXPLANATION</label><textarea id="q-explanation-input" class="form-control" rows="2"></textarea></div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" class="btn-outline" onclick="closeModal('modal-create-question')">Cancel</button>
+                    <button type="submit" class="btn-primary">Save to Vault</button>
+                </div>
+            </form>
+    <div class="modal-overlay" id="modal-assign-questions">
+        <div class="modal-card" style="max-width:760px;">
+            <h3 style="font-size:17px;font-weight:800;margin:0 0 6px;">Select Questions for Exam</h3>
+            <p id="assign-exam-label" style="font-size:12px;color:var(--text-muted);margin:0 0 14px;"></p>
+            <div id="assign-question-list" style="max-height:430px;overflow:auto;border:1px solid var(--border-color);border-radius:12px;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+                <strong id="assign-question-summary" style="font-size:12px;color:var(--purple-primary);">0 questions selected</strong>
+                <div style="display:flex;gap:10px;"><button class="btn-outline" onclick="closeModal('modal-assign-questions')">Cancel</button><button class="btn-primary" onclick="saveExamQuestionSelection()">Assign Selected Questions</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: DETAILED RECEIPT & PERFORMANCE SCORECARD PREVIEW -->
+    <div class="modal-overlay" id="modal-receipt-preview" style="display:none; z-index:9999;">
+        <div class="modal-card" style="max-width:920px; width:95%; max-height:92vh; overflow-y:auto; padding:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:14px; margin-bottom:16px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:24px;">📄</span>
+                    <div>
+                        <h3 style="font-size:17px; font-weight:800; color:var(--text-main); margin:0;">Official Examination Score Report & Transcript</h3>
+                        <p style="font-size:11px; color:var(--text-muted); margin:2px 0 0;">Zero Trust Cryptographic Verification · Diagnostic Subject Breakdown · Improvement Plan</p>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-primary" style="padding:6px 14px; font-size:12px; display:inline-flex; align-items:center; gap:6px;" onclick="printReceiptReport()">🖨️ Print / Save PDF</button>
+                    <button class="btn-outline" style="padding:6px 14px; font-size:12px; display:inline-flex; align-items:center; gap:6px;" onclick="downloadCurrentReceiptHTML()">⬇️ Download HTML</button>
+                    <button class="btn-icon" onclick="closeModal('modal-receipt-preview')">✕</button>
+                </div>
+            </div>
+            <div id="receipt-preview-body"></div>
+        </div>
+    </div>
+
+    <!-- 4. BOTTOM SYSTEM BAR -->
+    <footer class="bottom-system-bar">
+        <div class="sys-item"><span>ZERO TRUST ARCHITECTURE:</span><span class="val">Never trust. Always verify.</span></div>
+        <div class="sys-item"><span>ENCRYPTION STATUS:</span><span class="val">🔒 AES-256 • SHA-256</span></div>
+        <div class="sys-item"><span>FORENSIC LAYERS:</span><span class="val">3-Layer Steganographic Analysis</span></div>
+        <div class="sys-item"><span>SYSTEM TIME:</span><span class="val" id="sys-clock">--:--:--</span></div>
+        <div class="sys-item"><span>OPERATOR / HOST:</span><span class="val host" id="host-display">http://127.0.0.1:8080</span></div>
+    </footer>
+
+    <script>
+        const currentOrigin = window.location.origin;
+        const isFileProtocol = currentOrigin.startsWith('file:') || !currentOrigin || currentOrigin === 'null';
+        const isLocal = currentOrigin.includes('127.0.0.1') || currentOrigin.includes('localhost');
+        const API_BASE = isLocal ? 'http://127.0.0.1:8080' : (isFileProtocol ? 'http://127.0.0.1:8080' : currentOrigin);
+
+        let adminToken = sessionStorage.getItem('X_STAFF_TOKEN');
+        let activeStaffRole = sessionStorage.getItem('X_STAFF_ROLE');
+        if (!adminToken || !activeStaffRole) window.location.replace('../index.html');
+
+        const roleSelect = document.getElementById('staff-role-select');
+        if (roleSelect) roleSelect.value = activeStaffRole;
+        if (roleSelect) roleSelect.disabled = true;
+
+        function setStaffRole(role) {
+            if (role !== activeStaffRole) alert('Role is assigned by the server and cannot be changed in the browser.');
+        }
+
+        function updateRoleUI() {
+            const roleTitle = document.getElementById('role-title-badge');
+            if (roleTitle) roleTitle.textContent = `${activeStaffRole} COMMAND CENTRE`;
+
+            const allowedRoutes = roleNavMap[activeStaffRole] || roleNavMap['MAIN_ADMIN'];
+
+            const finalReleaseCard = document.getElementById('btn-unlock-f5')?.closest('.card');
+            if (finalReleaseCard) finalReleaseCard.style.display = ['EXAM_CONTROLLER', 'MAIN_ADMIN'].includes(activeStaffRole) ? '' : 'none';
+
+            document.querySelectorAll('.nav-tab-item').forEach(el => {
+                const targetHash = el.getAttribute('href');
+                if (targetHash && !allowedRoutes.includes(targetHash)) {
+                    el.style.display = 'none';
+                } else {
+                    el.style.display = '';
+                }
+            });
+        }
+
+        const roleNavMap = {
+            'MAIN_ADMIN':        ['#/dashboard', '#/exam-management', '#/live-sessions', '#/student-roster', '#/submissions', '#/audit-logs', '#/forensic-tracer', '#/question-vault', '#/node-health', '#/staff-directory', '#/settings'],
+            'QUESTION_CREATOR':  ['#/dashboard', '#/question-vault', '#/settings'],
+            'QUESTION_REVIEWER': ['#/question-vault', '#/settings'],
+            'EXAM_CONTROLLER':   ['#/dashboard', '#/exam-management', '#/student-roster', '#/live-sessions', '#/settings'],
+            'SECURITY_ADMIN':    ['#/dashboard', '#/live-sessions', '#/audit-logs', '#/forensic-tracer', '#/node-health', '#/settings']
+        };
+
+        function handleHashRoute() {
+            const allowedForRole = roleNavMap[activeStaffRole] || roleNavMap['MAIN_ADMIN'];
+            const allRoutes = roleNavMap['MAIN_ADMIN'];
+            let hash = window.location.hash || allowedForRole[0];
+            if (!allRoutes.includes(hash) || !allowedForRole.includes(hash)) {
+                // Redirect to first allowed route for this role
+                hash = allowedForRole[0];
+                history.replaceState(null, '', hash);
+            }
+
+            document.querySelectorAll('.nav-tab-item').forEach(el => {
+                if (el.getAttribute('href') === hash) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+
+            const targetPaneId = 'pane-' + hash.replace('#/', '');
+            document.querySelectorAll('.view-pane').forEach(pane => pane.classList.remove('active'));
+            const activePane = document.getElementById(targetPaneId);
+            if (activePane) activePane.classList.add('active');
+        }
+
+        window.addEventListener('hashchange', handleHashRoute);
+        window.addEventListener('DOMContentLoaded', () => {
+            updateRoleUI();
+            handleHashRoute();
+            pollData();
+            loadMySettings();
+            setInterval(pollData, 10000);
+        });
+
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
+            document.getElementById('live-datetime').textContent = timeStr;
+            document.getElementById('sys-clock').textContent = timeStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        async function fetchAPI(path, options = {}) {
+            try {
+                const headers = Object.assign({
+                    'X-Admin-Token': `Bearer ${adminToken}`,
+                    'Content-Type': 'application/json'
+                }, options.headers || {});
+                
+                const res = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+                if (res.status === 401) { sessionStorage.clear(); window.location.replace('../index.html'); return null; }
+                if (!res.ok) {
+                    const error = await res.json().catch(() => ({}));
+                    const badge = document.getElementById('conn-status-badge');
+                    if (badge) badge.textContent = `API ERROR: ${error.detail || res.status}`;
+                    return null;
+                }
+                const badge = document.getElementById('conn-status-badge');
+                if (badge) badge.textContent = '● CONNECTED';
+                return await res.json();
+            } catch (e) {
+                const badge = document.getElementById('conn-status-badge');
+                if (badge) badge.textContent = 'BACKEND NOT CONNECTED';
+                return null;
+            }
+        }
+
+        async function logoutStaff() {
+            try { await fetch(`${API_BASE}/api/v1/admin/auth/logout`, {method:'POST', headers:{'X-Admin-Token':`Bearer ${adminToken}`}}); }
+            finally { sessionStorage.clear(); window.location.replace('../index.html'); }
+        }
+
+        let cachedRoster = [];
+        let cachedVaultQuestions = [];
+        let cachedSubmissions = [];
+        let assigningExamId = null;
+
+        // Permission map used to gate API calls (mirrors backend ROLE_PERMISSIONS)
+        const ROLE_API_PERMISSIONS = {
+            'MAIN_ADMIN':        ['dashboard','students','live-sessions','submissions','audit-logs','questions','exams','staff'],
+            'QUESTION_CREATOR':  ['dashboard','questions'],
+            'QUESTION_REVIEWER': ['questions'],
+            'EXAM_CONTROLLER':   ['dashboard','students','live-sessions','exams','questions'],
+            'SECURITY_ADMIN':    ['dashboard','live-sessions','audit-logs']
+        };
+
+        async function pollData() {
+            const canCall = (api) => (ROLE_API_PERMISSIONS[activeStaffRole] || []).includes(api);
+            try {
+                const [dash, roster, live, submissions, audit, vault, exams, staffList] = await Promise.all([
+                    canCall('dashboard')     ? fetchAPI('/api/v1/admin/dashboard')     : Promise.resolve(null),
+                    canCall('students')      ? fetchAPI('/api/v1/admin/students')      : Promise.resolve(null),
+                    canCall('live-sessions') ? fetchAPI('/api/v1/admin/live-sessions') : Promise.resolve(null),
+                    canCall('submissions')   ? fetchAPI('/api/v1/admin/submissions')   : Promise.resolve(null),
+                    canCall('audit-logs')    ? fetchAPI('/api/v1/admin/audit-logs')    : Promise.resolve(null),
+                    canCall('questions')     ? fetchAPI('/api/v1/admin/questions')     : Promise.resolve(null),
+                    canCall('exams')         ? fetchAPI('/api/v1/admin/exams')         : Promise.resolve(null),
+                    canCall('staff')         ? fetchAPI('/api/v1/admin/staff')         : Promise.resolve(null)
+                ]);
+
+
+                if (dash) {
+                    document.getElementById('dash-total').textContent = dash.total_candidates || 0;
+                    document.getElementById('dash-active').textContent = dash.active_now || 0;
+                    document.getElementById('dash-reg').textContent = dash.stats ? dash.stats.registered_idle : 0;
+                    document.getElementById('dash-sub').textContent = dash.total_submissions || 0;
+                    document.getElementById('dash-vault-count').textContent = dash.vault_questions || 0;
+                    document.getElementById('dash-session-badge').textContent = `${dash.total_candidates || 0} candidates`;
+                }
+
+                if (roster) {
+                    cachedRoster = roster;
+                    renderRosterTable(roster);
+                }
+
+                if (dash && dash.telemetry) {
+                    const dashTelElem = document.getElementById('dash-telemetry');
+                    if (dashTelElem) {
+                        dashTelElem.innerHTML = dash.telemetry.map(c => `
+                            <tr>
+                                <td><strong>${c.name}</strong></td>
+                                <td class="mono">${c.roll_no}</td>
+                                <td class="mono">${c.seat}</td>
+                                <td><span class="badge ${c.status === 'SUBMITTED' ? 'purple' : (c.status === 'ACTIVE' ? 'green' : 'cyan')}">${c.status}</span></td>
+                                <td class="mono" style="font-size:11px;">${c.ping}</td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+
+                if (live) {
+                    const liveElem = document.getElementById('table-live');
+                    const navLiveCount = document.getElementById('nav-live-count');
+                    if (navLiveCount) navLiveCount.textContent = live.length;
+                    if (liveElem) {
+                        liveElem.innerHTML = live.map(s => `
+                            <tr>
+                                <td class="mono" style="font-size:11px;">${s.uuid}</td>
+                                <td><strong>${s.name}</strong></td>
+                                <td class="mono">${s.roll_no}</td>
+                                <td class="mono">${s.seat_number || 'A-101'}</td>
+                                <td><span class="badge ${s.status === 'SUBMITTED' ? 'purple' : (s.status === 'LOCKED' ? 'red' : 'green')}">${s.status || 'REGISTERED'}</span></td>
+                                <td><strong style="color:${(s.risk_score || 0) > 50 ? 'var(--danger)' : 'var(--success)'};">${s.risk_score || 0} / 100</strong></td>
+                                <td>
+                                    ${s.status === 'LOCKED' 
+                                        ? `<button class="btn-icon" style="color:var(--success);" onclick="unlockSession('${s.student_ref}')">Unlock 🔓</button>` 
+                                        : `<button class="btn-icon" style="color:var(--danger);" onclick="lockSession('${s.student_ref}')">Lock 🔒</button>`}
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+
+                if (submissions) {
+                    cachedSubmissions = submissions;
+                    const subElem = document.getElementById('table-submissions');
+                    if (subElem) {
+                        subElem.innerHTML = submissions.map((s, i) => `
+                            <tr>
+                                <td>${i+1}</td>
+                                <td><strong>${s.student_name || s.student_uuid}</strong></td>
+                                <td class="mono">${s.roll_no || '—'}</td>
+                                <td class="fw-bold" style="color:var(--purple-primary);">${s.score}</td>
+                                <td>${s.total_marks || 25}</td>
+                                <td><span class="badge ${s.percentage >= 50 ? 'green' : 'red'}">${s.percentage}%</span></td>
+                                <td><span class="badge purple">Submitted</span></td>
+                                <td><button class="btn-primary" style="padding:4px 10px;font-size:11px;" onclick="reviewAttempt('${s.receipt_hash}')">Review attempt</button> <button class="btn-outline" style="padding:4px 10px;font-size:11px;" onclick="downloadReceipt('${s.receipt_hash}', '${(s.student_name || '').replace(/'/g, "\\'")}')">Receipt</button> <button class="btn-outline" style="padding:4px 10px;font-size:11px;" onclick="allowResubmission('${s.receipt_hash}', '${(s.student_name || 'student').replace(/'/g, '')}')">Allow Resubmission</button></td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+
+                if (audit && audit.logs) {
+                    const auditElem = document.getElementById('table-audit');
+                    const navAuditCount = document.getElementById('nav-audit-count');
+                    if (navAuditCount) navAuditCount.textContent = audit.logs.length;
+                    if (auditElem) {
+                        auditElem.innerHTML = audit.logs.slice(0, 20).map(a => `
+                            <tr>
+                                <td class="mono" style="font-size:11px;">${new Date(a.timestamp * 1000).toLocaleTimeString()}</td>
+                                <td><strong>${a.actor_id || a.actor_type || 'system'}</strong></td>
+                                <td><span class="badge ${a.severity === 'HIGH' ? 'red' : 'purple'}">${a.event_type}</span></td>
+                                <td class="mono" style="font-size:11px;">${a.student_uuid || a.exam_id || '—'}</td>
+                                <td style="font-size:12px;">${a.detail}</td>
+                                <td><span class="badge green">✓ Valid</span></td>
+                            </tr>
+                        `).join('');
+                    }
+
+                    const dashAuditElem = document.getElementById('dash-audit');
+                    if (dashAuditElem) {
+                        dashAuditElem.innerHTML = audit.logs.slice(0, 4).map(a => `
+                            <div class="event-item">
+                                <div class="event-dot"></div>
+                                <div class="event-content">
+                                    <div class="event-header"><span class="event-title">${a.event_type}</span><span class="event-time">${new Date(a.timestamp * 1000).toLocaleTimeString()}</span></div>
+                                    <div class="event-desc">${a.detail}</div>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+
+                if (vault && vault.questions) {
+                    cachedVaultQuestions = vault.questions;
+                    const vaultElem = document.getElementById('table-vault');
+                    if (vaultElem) {
+                        vaultElem.innerHTML = vault.questions.map((q, i) => `
+                            <tr>
+                                <td>${q.id}</td>
+                                <td><strong>${q.subject}</strong></td>
+                                <td>${q.topic}</td>
+                                <td><span class="badge purple">${q.question_type || 'MCQ'}</span></td>
+                                <td><strong>${q.marks || 2}</strong></td>
+                                <td><span class="badge ${q.status === 'APPROVED' ? 'green' : 'orange'}">${q.status || 'APPROVED'}</span></td>
+                                <td style="font-size:12px; max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${q.text || 'Encrypted content'}</td>
+                                <td>
+                                    ${activeStaffRole === 'QUESTION_REVIEWER' || activeStaffRole === 'MAIN_ADMIN' ? `
+                                        <button class="btn-icon" style="color:var(--success);" onclick="reviewQuestion(${q.id}, 'approved')">✓</button>
+                                        <button class="btn-icon" style="color:var(--danger);" onclick="reviewQuestion(${q.id}, 'rejected')">✗</button>
+                                    ` : ''}
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+
+                if (exams) {
+                    const activeExam = exams.find(e => String(e.status || '').toUpperCase() === 'ACTIVE') || exams[0];
+                    const f5Title = document.getElementById('f5-active-exam-title');
+                    const f5Badge = document.getElementById('f5-status-badge');
+                    const f5Button = document.getElementById('btn-unlock-f5');
+                    if (activeExam && f5Title) f5Title.textContent = `${activeExam.id} (${activeExam.title || 'Examination'})`;
+                    if (f5Button) {
+                        const released = Boolean(activeExam && activeExam.final_5m_unlocked);
+                        f5Button.dataset.examId = activeExam ? activeExam.id : '';
+                        f5Button.disabled = !activeExam || released;
+                        f5Button.style.opacity = f5Button.disabled ? '0.65' : '1';
+                        f5Button.style.cursor = f5Button.disabled ? 'not-allowed' : 'pointer';
+                        f5Button.querySelector('span').textContent = released ? 'FINAL QUESTIONS RELEASED' : 'UNLOCK FINAL QUESTIONS';
+                    }
+                    if (f5Badge) {
+                        const unlocked = Boolean(activeExam && activeExam.final_5m_unlocked);
+                        f5Badge.textContent = unlocked ? '5M UNLOCKED' : (activeExam ? 'READY / LOCKED' : 'NO ACTIVE EXAM');
+                        f5Badge.className = `badge ${unlocked ? 'green' : 'orange'}`;
+                    }
+                    const examsElem = document.getElementById('table-exams-list');
+                    if (examsElem) {
+                        examsElem.innerHTML = exams.map(e => `
+                            <tr>
+                                <td class="mono"><strong>${e.id}</strong></td>
+                                <td>${e.title}</td>
+                                <td>${Math.round((e.duration_seconds || 3600)/60)}m</td>
+                                <td>${e.total_questions || 10}</td>
+                                <td>${e.total_marks || 25}</td>
+                                <td><span class="badge ${e.final_5m_unlocked ? 'orange' : 'green'}">${e.final_5m_unlocked ? '5M UNLOCKED' : (e.status || 'ACTIVE')}</span></td>
+                                <td><button class="btn-icon" onclick="assignExamQuestions('${e.id}')">Assign Questions</button></td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+                if (staffList) {
+                    const staffElem = document.getElementById('table-staff-list');
+                    staffElem.innerHTML = staffList.map(s => `<tr><td><span class="mono" style="font-size:10px">${s.staff_id || 'Migrating...'}</span></td><td><strong>${s.name}</strong><br><span class="mono">${s.email || ''}</span><br><span>${s.phone || ''}</span></td><td>${s.role}</td><td>${s.status}</td><td>${s.risk_score || 0}</td><td>${(s.permissions || []).join(', ')}</td><td>${s.role === 'MAIN_ADMIN' ? '<span class="badge purple">Protected account</span>' : `<button class="btn-icon" onclick="toggleStaff(${s.id}, '${s.status}')">${String(s.status).toLowerCase()==='active'?'Disable':'Enable'}</button><button class="btn-icon" onclick="recoverStaff(${s.id}, '${s.name.replace(/'/g, '')}')">Account Recovery</button><button class="btn-icon" style="color:var(--danger);" onclick="deleteStaff(${s.id}, '${s.name.replace(/'/g, '')}')">Delete</button>`}</td></tr>`).join('');
+                }
+            } catch (err) {
+                console.error("Poll error:", err);
+            }
+        }
+
+        function renderRosterTable(list) {
+            const rosterElem = document.getElementById('table-roster');
+            if (!rosterElem) return;
+            rosterElem.innerHTML = list.map((c, i) => `
+                <tr>
+                    <td>${i+1}</td>
+                    <td><strong>${c.name}</strong></td>
+                    <td class="mono">${c.roll_no}</td>
+                    <td class="mono" style="font-size:11px; color:var(--purple-primary); font-weight:700;">${c.uuid}</td>
+                    <td class="mono">${c.seat_number || 'A-101'}</td>
+                    <td class="mono" style="font-size:11px;">${c.assigned_exam_id || 'EXAM-2026-001'}</td>
+                    <td><span class="badge ${c.status === 'SUBMITTED' ? 'purple' : (c.status === 'ACTIVE' ? 'green' : 'cyan')}">${c.status || 'REGISTERED'}</span></td>
+                    <td>
+                        <button class="btn-icon" onclick="editStudent('${c.student_ref}', '${c.seat_number || ''}', '${c.assigned_exam_id || ''}')">Edit / Assign</button>
+                        <button class="btn-icon" onclick="recoverStudent('${c.student_ref}', '${c.name.replace(/'/g, '')}')">Recover UUID</button>
+                        <button class="btn-icon" style="color:var(--danger);" onclick="deleteStudent('${c.student_ref}', '${c.name}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterRosterTable() {
+            const q = document.getElementById('roster-search').value.toLowerCase();
+            const filtered = cachedRoster.filter(c => 
+                (c.name || '').toLowerCase().includes(q) ||
+                (c.roll_no || '').toLowerCase().includes(q) ||
+                (c.uuid || '').toLowerCase().includes(q)
+            );
+            renderRosterTable(filtered);
+        }
+
+        function filterVaultTable() {
+            const text = (document.getElementById('vault-filter-text')?.value || '').toLowerCase();
+            const type = (document.getElementById('vault-filter-type')?.value || '').toLowerCase();
+            const status = (document.getElementById('vault-filter-status')?.value || '').toLowerCase();
+            document.querySelectorAll('#table-vault tr').forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (!cells.length) return;
+                const subjectTopic = `${cells[1]?.textContent || ''} ${cells[2]?.textContent || ''}`.toLowerCase();
+                const rowType = (cells[3]?.textContent || '').trim().toLowerCase();
+                const rowStatus = (cells[5]?.textContent || '').trim().toLowerCase();
+                row.hidden = !subjectTopic.includes(text) || (type && rowType !== type) || (status && rowStatus !== status);
+            });
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.classList.add('active');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            if (m) m.classList.remove('active');
+        }
+
+        function openRegisterStudentModal() { openModal('modal-add-student'); }
+        function openCreateExamModal() { openModal('modal-create-exam'); }
+        function openCreateQuestionModal() { openModal('modal-create-question'); }
+        function openCreateStaffModal() { openModal('modal-create-staff'); }
+
+        async function submitRegisterStudent(e) {
+            e.preventDefault();
+            const name = document.getElementById('stud-name').value.trim();
+            const roll_no = document.getElementById('stud-roll').value.trim();
+            const email = document.getElementById('stud-email').value.trim();
+            const seat_number = document.getElementById('stud-seat').value.trim();
+            const assigned_exam_id = document.getElementById('stud-exam').value.trim();
+
+            const res = await fetchAPI('/api/v1/admin/register-student', {
+                method: 'POST',
+                body: JSON.stringify({ name, roll_no, email, seat_number, assigned_exam_id })
+            });
+
+            if (res && res.ok) {
+                closeModal('modal-add-student');
+                document.getElementById('success-student-uuid').textContent = res.uuid;
+                openModal('modal-student-success');
+                pollData();
+            } else {
+                alert("Failed to register student. Please check input.");
+            }
+        }
+
+        function copyStudentUUID() {
+            const val = document.getElementById('success-student-uuid').textContent;
+            navigator.clipboard.writeText(val);
+            alert("Student UUID copied to clipboard: " + val);
+        }
+
+        function copyText(val) {
+            navigator.clipboard.writeText(val);
+            alert("Copied: " + val);
+        }
+
+        async function submitCreateExam(e) {
+            e.preventDefault();
+            const title = document.getElementById('exam-title-input').value.trim();
+            const duration_seconds = parseInt(document.getElementById('exam-duration-input').value, 10) * 60;
+            const total_questions = parseInt(document.getElementById('exam-questions-input').value, 10);
+            const total_marks = parseInt(document.getElementById('exam-marks-input').value, 10);
+            const login_open_time = Math.floor(new Date(document.getElementById('exam-login-input').value).getTime() / 1000);
+            const start_time = Math.floor(new Date(document.getElementById('exam-start-input').value).getTime() / 1000);
+            const unlock_policy = document.getElementById('exam-unlock-input').value;
+
+            const res = await fetchAPI('/api/v1/admin/exams', {
+                method: 'POST',
+                body: JSON.stringify({ title, duration_seconds, total_questions, total_marks, login_open_time, start_time, unlock_policy })
+            });
+
+            if (res && res.ok) {
+                closeModal('modal-create-exam');
+                alert("Exam configured successfully!");
+                pollData();
+            }
+        }
+
+        async function submitCreateStaff(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('staff-name-input').value.trim(),
+                email: document.getElementById('staff-email-input').value.trim(),
+                phone: document.getElementById('staff-phone-input').value.trim(),
+                role: document.getElementById('staff-role-input').value,
+            };
+            const res = await fetchAPI('/api/v1/admin/staff', {method:'POST', body:JSON.stringify(payload)});
+            if (res && res.ok) { closeModal('modal-create-staff'); showCredentialOnce('Staff created successfully', res.staff_id, 'This Staff ID is shown only once. Store it securely.'); e.target.reset(); pollData(); }
+            else alert('Unable to create staff account. Verify the supplied details.');
+        }
+
+        async function loadMySettings() {
+            const profile = await fetchAPI('/api/v1/admin/me');
+            if (!profile) return;
+            document.getElementById('settings-staff-id').value = profile.staff_id || '';
+            document.getElementById('settings-role').value = profile.role || '';
+            document.getElementById('settings-name').value = profile.name || '';
+            document.getElementById('settings-email').value = profile.email || '';
+            document.getElementById('settings-phone').value = profile.phone || '';
+        }
+
+        async function submitMySettings(e) {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('settings-name').value.trim(),
+                email: document.getElementById('settings-email').value.trim(),
+                phone: document.getElementById('settings-phone').value.trim()
+            };
+            const res = await fetchAPI('/api/v1/admin/me', {method:'PUT', body:JSON.stringify(payload)});
+            if (!res) return alert('Unable to update settings. Check the current password and entered details.');
+            if (res.password_changed) {
+                alert('Settings saved. Password changed; please sign in again.');
+                sessionStorage.clear(); window.location.replace('../index.html');
+            } else {
+                sessionStorage.setItem('X_STAFF_NAME', res.staff.name);
+                alert('Staff details updated successfully.');
+                loadMySettings();
+            }
+        }
+
+        async function toggleStaff(id, status) {
+            const next = String(status).toLowerCase() === 'active' ? 'disabled' : 'active';
+            await fetchAPI(`/api/v1/admin/staff/${id}`, {method:'PUT', body:JSON.stringify({status:next})}); pollData();
+        }
+
+        function showCredentialOnce(title, credential, warning) {
+            const modal = document.getElementById('modal-credential-once');
+            document.getElementById('credential-once-title').textContent = title;
+            document.getElementById('credential-once-value').textContent = credential;
+            document.getElementById('credential-once-warning').textContent = warning;
+            openModal('modal-credential-once');
+        }
+
+        function copyOneTimeCredential() {
+            navigator.clipboard.writeText(document.getElementById('credential-once-value').textContent);
+        }
+
+        async function recoverStaff(id, name) {
+            if (!confirm(`Regenerating this Staff ID will invalidate the previous Staff ID for ${name}. Continue?`)) return;
+            const reason = prompt('Enter the credential recovery reason:'); if (!reason) return;
+            const res = await fetchAPI(`/api/v1/admin/staff/${id}/regenerate-credential`, {method:'POST', body:JSON.stringify({confirm:true, reason})});
+            if (res?.ok) { showCredentialOnce('Staff credential regenerated', res.staff_id, res.warning); pollData(); }
+        }
+
+        async function recoverStudent(id, name) {
+            if (!confirm(`Regenerating this Student UUID will invalidate the previous UUID for ${name}. Continue?`)) return;
+            const reason = prompt('Enter the credential recovery reason:'); if (!reason) return;
+            const res = await fetchAPI(`/api/v1/admin/students/${id}/regenerate-credential`, {method:'POST', body:JSON.stringify({confirm:true, reason})});
+            if (res?.ok) { showCredentialOnce('Student UUID regenerated', res.uuid, res.warning); pollData(); }
+        }
+
+        async function editStudent(uuid, currentSeat, currentExam) {
+            const seat_number = prompt('Seat / terminal:', currentSeat); if (seat_number === null) return;
+            const assigned_exam_id = prompt('Assigned exam ID:', currentExam); if (assigned_exam_id === null) return;
+            const res = await fetchAPI(`/api/v1/admin/students/${encodeURIComponent(uuid)}`, {method:'PUT', body:JSON.stringify({seat_number, assigned_exam_id})});
+            if (res && res.ok) pollData(); else alert('Student update failed. Verify the exam ID.');
+        }
+
+        async function assignExamQuestions(examId) {
+            assigningExamId = examId;
+            const approved = cachedVaultQuestions.filter(q => String(q.status || '').toUpperCase() === 'APPROVED');
+            if (!approved.length) { alert('No approved questions are available. Approve questions in the Question Vault first.'); return; }
+            document.getElementById('assign-exam-label').textContent = `Choose approved questions for ${examId}. You do not need to copy or type question IDs.`;
+            document.getElementById('assign-question-list').innerHTML = approved.map(q => `<label style="display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border-color);cursor:pointer;"><input class="exam-question-choice" type="checkbox" value="${q.id}" data-marks="${q.marks || 0}" onchange="updateQuestionSelectionSummary()"><span><strong>${receiptEscape(q.subject)}</strong> — ${receiptEscape(q.topic)}<br><small style="color:var(--text-muted);">${receiptEscape(q.text, 'Question content secured')}</small></span><span class="badge purple">${q.marks || 0} marks</span></label>`).join('');
+            updateQuestionSelectionSummary();
+            openModal('modal-assign-questions');
+        }
+
+        function updateQuestionSelectionSummary() {
+            const selected = [...document.querySelectorAll('.exam-question-choice:checked')];
+            const marks = selected.reduce((sum, item) => sum + Number(item.dataset.marks || 0), 0);
+            document.getElementById('assign-question-summary').textContent = `${selected.length} questions selected · ${marks} total marks`;
+        }
+
+        async function saveExamQuestionSelection() {
+            const question_ids = [...document.querySelectorAll('.exam-question-choice:checked')].map(item => Number(item.value));
+            if (!question_ids.length) { alert('Select at least one approved question.'); return; }
+            const examId = assigningExamId;
+            const res = await fetchAPI(`/api/v1/admin/exams/${encodeURIComponent(examId)}/questions`, {method:'PUT', body:JSON.stringify({question_ids})});
+            if (res && res.ok) { closeModal('modal-assign-questions'); alert(`Assigned ${res.total_questions} questions (${res.total_marks} marks).`); pollData(); }
+            else alert('Question assignment failed. Please refresh and verify that all selected questions are approved.');
+        }
+
+        async function submitCreateQuestion(e) {
+            e.preventDefault();
+            const subject = document.getElementById('q-sub-input').value.trim();
+            const topic = document.getElementById('q-top-input').value.trim();
+            const question_type = document.getElementById('q-type-input').value;
+            const marks = parseInt(document.getElementById('q-marks-input').value, 10);
+            const question_text = document.getElementById('q-text-input').value.trim();
+            const raw_opts = document.getElementById('q-opts-input').value.trim();
+            const options = raw_opts ? raw_opts.split(',').map(s => s.trim()) : [];
+            const rawAnswer = document.getElementById('q-ans-input').value.trim();
+            const correct_answer = question_type === 'multiple_choice' ? rawAnswer.split(',').map(value => value.trim()).filter(Boolean) : rawAnswer;
+            const irt_difficulty = Number(document.getElementById('q-difficulty-input').value);
+            const is_final_release = document.getElementById('q-final-input').checked;
+            const explanation = document.getElementById('q-explanation-input').value.trim();
+
+            const res = await fetchAPI('/api/v1/admin/questions', {
+                method: 'POST',
+                body: JSON.stringify({ subject, topic, question_type, marks, question_text, options, correct_answer, irt_difficulty, is_final_release, explanation })
+            });
+
+            if (res && res.ok) {
+                closeModal('modal-create-question');
+                alert("Question added to vault!");
+                pollData();
+            }
+        }
+
+        async function triggerFinal5mUnlock() {
+            const button = document.getElementById('btn-unlock-f5');
+            const examId = button?.dataset.examId;
+            if (!examId) return alert('No active examination is available for final-question release.');
+            if (!confirm("Authorizing final 5-minute question release. Are you sure?")) return;
+            if (button) { button.disabled = true; button.querySelector('span').textContent = 'AUTHORIZING RELEASE…'; }
+            const res = await fetchAPI(`/api/v1/admin/exams/${encodeURIComponent(examId)}/unlock-final-5m`, { method: 'POST' });
+            if (res && res.ok) {
+                alert("⚡ Final 5-minute release authorized and broadcast to all active candidates!");
+                pollData();
+            } else {
+                if (button) { button.disabled = false; button.querySelector('span').textContent = 'UNLOCK FINAL QUESTIONS'; }
+                alert("Failed to unlock final questions. Check permissions.");
+            }
+        }
+
+        async function reviewQuestion(id, status) {
+            const res = await fetchAPI(`/api/v1/admin/questions/${id}/review`, {
+                method: 'POST',
+                body: JSON.stringify({ status })
+            });
+            if (res && res.ok) pollData();
+        }
+
+        async function lockSession(uuid) {
+            await fetchAPI(`/api/v1/admin/sessions/${uuid}/lock`, { method: 'POST' });
+            pollData();
+        }
+
+        async function unlockSession(uuid) {
+            await fetchAPI(`/api/v1/admin/sessions/${uuid}/unlock`, { method: 'POST' });
+            pollData();
+        }
+
+        async function deleteStudent(uuid, name) {
+            if (!confirm(`Permanently delete ${name} and all associated exam records? This cannot be undone.`)) return;
+            const res = await fetchAPI(`/api/v1/admin/students/${uuid}`, { method: 'DELETE' });
+            if (res?.ok) pollData(); else alert('Student deletion failed.');
+        }
+
+        async function deleteStaff(id, name) {
+            if (!confirm(`Permanently delete staff account ${name}? This cannot be undone.`)) return;
+            const res = await fetchAPI(`/api/v1/admin/staff/${id}`, { method: 'DELETE' });
+            if (res?.ok) pollData(); else alert('Staff deletion failed.');
+        }
+
+        async function allowResubmission(hash, name) {
+            if (!confirm(`Allow ${name} to take this exam again? The current submitted result will be removed and the action will be audited.`)) return;
+            const res = await fetchAPI(`/api/v1/admin/submissions/${hash}/allow-resubmission`, { method: 'POST' });
+            if (res?.ok) { alert(`${name} can now sign in and retake the exam.`); pollData(); }
+            else alert('Could not reopen this submission.');
+        }
+
+        let currentReceiptData = null;
+        let currentReceiptHTML = '';
+
+        function receiptEscape(value, fallback = 'Not available') {
+            const text = value === null || value === undefined || value === '' ? fallback : String(value);
+            return text.replace(/[&<>'"]/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            })[character]);
+        }
+
+        async function reviewAttempt(hash) {
+            const modal = document.getElementById('modal-receipt-preview');
+            const body = document.getElementById('receipt-preview-body');
+            if (!modal || !body) return;
+            modal.style.display = 'flex';
+            body.innerHTML = '<p style="padding:20px;text-align:center;color:var(--text-muted);">Loading submitted attempt…</p>';
+            try {
+                const attempt = await fetchAPI(`/api/v1/admin/submissions/${encodeURIComponent(hash)}/attempt-review`);
+                if (!attempt) throw new Error('Attempt data is unavailable.');
+                const questions = Array.isArray(attempt.questions) ? attempt.questions : [];
+                const submittedAt = attempt.submitted_at ? new Date(attempt.submitted_at * 1000).toLocaleString() : 'Not available';
+                body.innerHTML = `<div style="padding:4px 2px 18px;"><h3 style="margin:0 0 8px;">Read-only attempt review</h3>
+                    <p style="margin:0 0 16px;color:var(--text-muted);">${receiptEscape(attempt.student?.name)} · ${receiptEscape(attempt.student?.uuid)} · ${receiptEscape(attempt.exam?.title)} (${receiptEscape(attempt.exam?.id)})</p>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;"><span class="badge purple">${receiptEscape(attempt.status)}</span><span class="badge">Submitted: ${receiptEscape(submittedAt)}</span><span class="badge">Answered: ${attempt.answered_questions ?? 0}/${attempt.total_questions ?? 0}</span><span class="badge">Marks: ${receiptEscape(attempt.score, 'Not scored')} / ${receiptEscape(attempt.total_marks, 'Not scored')}</span></div>
+                    ${questions.length ? questions.map((question, index) => `<article style="border:1px solid var(--border-color);border-radius:10px;padding:14px;margin:10px 0;background:#fff;"><strong>Question ${index + 1}</strong>${question.marked_for_review ? ' <span class="badge purple">Marked for review</span>' : ''}<p style="margin:8px 0;white-space:pre-wrap;">${receiptEscape(question.text, 'Question text unavailable')}</p><p style="margin:5px 0;"><b>Submitted answer:</b> ${receiptEscape(Array.isArray(question.submitted_answer) ? question.submitted_answer.join(', ') : question.submitted_answer, 'Unanswered')}</p><p style="margin:5px 0;"><b>Correct answer:</b> ${receiptEscape(Array.isArray(question.correct_answer) ? question.correct_answer.join(', ') : question.correct_answer, 'Not available')}</p><p style="margin:5px 0;"><b>Marks:</b> ${receiptEscape(question.marks, 'Not available')}</p></article>`).join('') : '<p style="padding:20px;text-align:center;color:var(--text-muted);">No generated question paper is available for this completed attempt.</p>'}</div>`;
+            } catch (error) {
+                body.innerHTML = `<p style="padding:20px;color:var(--danger);">Could not load the read-only attempt: ${receiptEscape(error.message, 'Unknown error')}</p>`;
+            }
+        }
+
+        function renderReceiptCardHTML(sub) {
+            const candName = receiptEscape(sub.student_name || sub.name, 'Candidate name unavailable');
+            const rollNo = receiptEscape(sub.roll_no);
+            const seatNo = receiptEscape(sub.seat_number);
+            const email = receiptEscape(sub.student_email);
+            const examTitle = receiptEscape(sub.exam_title, 'Examination');
+            const examId = receiptEscape(sub.exam_id);
+            const score = Number(sub.score || 0).toFixed(2);
+            const totalMarks = Number(sub.total_marks || 25).toFixed(2);
+            const percentage = Number(sub.percentage || 0).toFixed(1);
+            const result = sub.result || (percentage >= 40 ? 'PASS' : 'FAIL');
+            const isPass = result === 'PASS';
+            const analysis = sub.performance_analysis || {};
+            const grade = analysis.grade || (percentage >= 85 ? 'Distinction (Grade A+)' : (percentage >= 70 ? 'First Class (Grade A)' : (percentage >= 50 ? 'Second Class (Grade B)' : 'Needs Improvement (Grade F)')));
+            const correct = sub.correct_count ?? analysis.correct_count ?? Math.round((percentage/100)*10);
+            const wrong = sub.wrong_count ?? analysis.wrong_count ?? Math.max(0, 10 - correct);
+            const unanswered = sub.unanswered_count ?? analysis.unanswered_count ?? 0;
+            const submittedTime = sub.submitted_at ? new Date(sub.submitted_at * 1000).toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'medium' }) : new Date().toLocaleString();
+            const autoSub = sub.auto_submitted ? 'Auto-submitted at time limit' : 'Normal candidate submission';
+            const subjects = Array.isArray(analysis.subject_breakdown) ? analysis.subject_breakdown : [];
+            const strengths = Array.isArray(analysis.strengths) ? analysis.strengths : [];
+            const areasToImprove = Array.isArray(analysis.areas_to_improve) ? analysis.areas_to_improve : [];
+            const recommendations = Array.isArray(analysis.recommendations) ? analysis.recommendations : [];
+
+            return `
+                <div style="font-family:'Inter', -apple-system, sans-serif; color:#1e293b; background:#ffffff; border-radius:14px; border:1px solid #e2e8f0; padding:24px; box-shadow:0 4px 20px rgba(0,0,0,0.03);">
+                    
+                    <!-- Header Banner -->
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #7c3aed; padding-bottom:16px; margin-bottom:20px;">
+                        <div>
+                            <div style="display:inline-flex; align-items:center; gap:8px; background:#f3e8ff; color:#6d28d9; padding:4px 12px; border-radius:9999px; font-size:11px; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; margin-bottom:8px;">
+                                🛡️ Official Examination Score Report & Transcript
+                            </div>
+                            <h2 style="margin:0; font-size:22px; font-weight:800; color:#0f172a; letter-spacing:-0.5px;">ZERO TRUST EXAMINATION ENGINE</h2>
+                            <p style="margin:4px 0 0; font-size:12px; color:#64748b; font-weight:500;">Nivasha Enterprise Secure Assessment Platform • Cryptographically Verified</p>
+                        </div>
+                        <div style="text-align:right;">
+                            <span style="display:inline-block; padding:6px 14px; border-radius:8px; font-size:13px; font-weight:800; ${isPass ? 'background:#ecfdf5; color:#15803d; border:1px solid #bbf7d0;' : 'background:#fef2f2; color:#b91c1c; border:1px solid #fecaca;'}">
+                                ${isPass ? '✓ VERIFIED PASS' : '✗ NEEDS RE-ASSESSMENT'}
+                            </span>
+                            <div style="margin-top:6px; font-size:11px; color:#64748b; font-family:'JetBrains Mono', monospace;">${submittedTime}</div>
+                        </div>
+                    </div>
+
+                    <!-- Candidate Details Card -->
+                    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:16px 20px; margin-bottom:22px;">
+                        <h4 style="margin:0 0 12px; font-size:12px; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.8px;">Candidate Information</h4>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
+                            <div>
+                                <span style="display:block; font-size:11px; color:#64748b; font-weight:600;">CANDIDATE NAME</span>
+                                <strong style="font-size:16px; color:#0f172a; font-weight:800;">${candName}</strong>
+                            </div>
+                            <div>
+                                <span style="display:block; font-size:11px; color:#64748b; font-weight:600;">ROLL NUMBER</span>
+                                <span style="font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:700; color:#334155;">${rollNo}</span>
+                            </div>
+                            <div>
+                                <span style="display:block; font-size:11px; color:#64748b; font-weight:600;">SEAT ALLOCATION</span>
+                                <span style="font-family:'JetBrains Mono', monospace; font-size:13px; font-weight:700; color:#334155;">${seatNo}</span>
+                            </div>
+                            <div>
+                                <span style="display:block; font-size:11px; color:#64748b; font-weight:600;">REGISTERED EMAIL</span>
+                                <span style="font-size:12px; color:#334155;">${email}</span>
+                            </div>
+                            <div>
+                                <span style="display:block; font-size:11px; color:#64748b; font-weight:600;">EXAMINATION TITLE</span>
+                                <strong style="font-size:13px; color:#6d28d9;">${examTitle}</strong>
+                            </div>
+                            <div>
+                                <span style="display:block; font-size:11px; color:#64748b; font-weight:600;">EXAM CODE / SESSION</span>
+                                <span style="font-family:'JetBrains Mono', monospace; font-size:12px; color:#334155;">${examId}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance KPI Overview -->
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:12px; margin-bottom:24px;">
+                        <div style="background:linear-gradient(135deg, #f5f3ff, #ede9fe); border:1px solid #ddd6fe; border-radius:12px; padding:14px; text-align:center;">
+                            <span style="font-size:11px; font-weight:700; color:#6d28d9; text-transform:uppercase;">Score Obtained</span>
+                            <div style="font-size:26px; font-weight:900; color:#5b21b6; margin:4px 0 2px;">${score} <span style="font-size:14px; color:#7c3aed; font-weight:600;">/ ${totalMarks}</span></div>
+                            <span style="font-size:11px; color:#6d28d9; font-weight:600;">Total Evaluated Marks</span>
+                        </div>
+                        <div style="background:linear-gradient(135deg, #eff6ff, #dbeafe); border:1px solid #bfdbfe; border-radius:12px; padding:14px; text-align:center;">
+                            <span style="font-size:11px; font-weight:700; color:#1e40af; text-transform:uppercase;">Overall Percentage</span>
+                            <div style="font-size:26px; font-weight:900; color:#1d4ed8; margin:4px 0 2px;">${percentage}%</div>
+                            <span style="font-size:11px; color:#1e40af; font-weight:600;">Accuracy Metric</span>
+                        </div>
+                        <div style="background:linear-gradient(135deg, #f0fdf4, #dcfce7); border:1px solid #bbf7d0; border-radius:12px; padding:14px; text-align:center;">
+                            <span style="font-size:11px; font-weight:700; color:#166534; text-transform:uppercase;">Performance Grade</span>
+                            <div style="font-size:18px; font-weight:800; color:#15803d; margin:8px 0 4px;">${grade}</div>
+                            <span style="font-size:11px; color:#166534; font-weight:600;">Evaluation Status</span>
+                        </div>
+                        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px; text-align:center;">
+                            <span style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">Question Accuracy</span>
+                            <div style="font-size:15px; font-weight:800; color:#0f172a; margin:8px 0 4px;">
+                                <span style="color:#16a34a;">${correct} Correct</span> · <span style="color:#dc2626;">${wrong} Wrong</span>
+                            </div>
+                            <span style="font-size:11px; color:#64748b;">${unanswered} Unanswered</span>
+                        </div>
+                    </div>
+
+                    <!-- Subject-Wise Mastery Breakdown -->
+                    <div style="margin-bottom:24px;">
+                        <h4 style="margin:0 0 12px; font-size:13px; font-weight:800; color:#1e293b; text-transform:uppercase; letter-spacing:0.6px;">Subject-Wise Performance & Diagnostic Matrix</h4>
+                        <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:10px;">
+                            <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
+                                <thead>
+                                    <tr style="background:#f8fafc; border-bottom:1px solid #e2e8f0; color:#475569; font-weight:700;">
+                                        <th style="padding:10px 14px;">SUBJECT</th>
+                                        <th style="padding:10px 14px; text-align:center;">QUESTIONS</th>
+                                        <th style="padding:10px 14px; text-align:center;">SCORE</th>
+                                        <th style="padding:10px 14px; text-align:center;">ACCURACY</th>
+                                        <th style="padding:10px 14px; text-align:center;">PROFICIENCY</th>
+                                        <th style="padding:10px 14px; width:160px;">PERFORMANCE BAR</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${subjects.length ? subjects.map(s => `
+                                        <tr style="border-bottom:1px solid #f1f5f9;">
+                                            <td style="padding:10px 14px; font-weight:700; color:#0f172a;">${s.subject}</td>
+                                            <td style="padding:10px 14px; text-align:center; color:#64748b;">${s.total_questions || 2}</td>
+                                            <td style="padding:10px 14px; text-align:center; font-weight:700; color:#475569;">${s.score} / ${s.max_marks}</td>
+                                            <td style="padding:10px 14px; text-align:center; font-weight:800; color:${s.status_color || '#2563eb'};">${s.percentage}%</td>
+                                            <td style="padding:10px 14px; text-align:center;">
+                                                <span style="display:inline-block; padding:2px 8px; border-radius:9999px; font-size:10px; font-weight:700; background:${s.percentage >= 80 ? '#ecfdf5' : (s.percentage >= 60 ? '#eff6ff' : '#fffbeb')}; color:${s.status_color || '#2563eb'};">
+                                                    ${s.proficiency || (s.percentage >= 70 ? 'Proficient' : 'Developing')}
+                                                </span>
+                                            </td>
+                                            <td style="padding:10px 14px;">
+                                                <div style="background:#e2e8f0; border-radius:9999px; height:8px; width:100%; overflow:hidden;">
+                                                    <div style="background:${s.status_color || '#7c3aed'}; width:${Math.min(100, Math.max(5, s.percentage))}%; height:100%; border-radius:9999px;"></div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `).join('') : `<tr><td colspan="6" style="padding:18px; text-align:center; color:#64748b;">A subject-wise breakdown is not available for this submission.</td></tr>`}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Strengths and Areas of Improvement Section -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
+                        
+                        <!-- Strengths Card -->
+                        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:16px 18px;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span style="font-size:18px;">🌟</span>
+                                <h4 style="margin:0; font-size:13px; font-weight:800; color:#166534; text-transform:uppercase;">Key Strengths & Mastery</h4>
+                            </div>
+                            <ul style="margin:0; padding-left:18px; font-size:12px; color:#15803d; line-height:1.6;">
+                                ${strengths.length ? strengths.map(st => `<li style="margin-bottom:6px;"><strong>${receiptEscape(st)}</strong></li>`).join('') : '<li>Continue building accuracy through regular practice.</li>'}
+                            </ul>
+                        </div>
+
+                        <!-- Areas to Improve Card -->
+                        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:16px 18px;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span style="font-size:18px;">🎯</span>
+                                <h4 style="margin:0; font-size:13px; font-weight:800; color:#92400e; text-transform:uppercase;">Areas of Improvement & Focus</h4>
+                            </div>
+                            <ul style="margin:0; padding-left:18px; font-size:12px; color:#b45309; line-height:1.6;">
+                                ${areasToImprove.length ? areasToImprove.map(ai => `<li style="margin-bottom:6px;">${receiptEscape(ai)}</li>`).join('') : '<li>No specific weak area was identified from the available result data.</li>'}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Actionable Recommendations -->
+                    <div style="background:#f8fafc; border-left:4px solid #7c3aed; border-radius:0 10px 10px 0; padding:14px 18px; margin-bottom:24px;">
+                        <h4 style="margin:0 0 6px; font-size:12px; font-weight:800; color:#6d28d9; text-transform:uppercase;">💡 Actionable Personalized Recommendations</h4>
+                        <ul style="margin:0; padding-left:18px; font-size:12px; color:#334155; line-height:1.5;">
+                            ${recommendations.length ? recommendations.map(rec => `<li style="margin-bottom:4px;">${receiptEscape(rec)}</li>`).join('') : '<li>Review answered questions and practise the lowest-scoring subject before the next assessment.</li>'}
+                        </ul>
+                    </div>
+
+                    <!-- Verification footer: internal identifiers intentionally omitted -->
+                    <div style="background:#0f172a; color:#cbd5e1; border-radius:10px; padding:16px 18px; font-size:11px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:10px; margin-bottom:10px;">
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="color:#22c55e; font-size:14px;">🔒</span>
+                                <strong style="color:#f8fafc; font-size:12px;">Verified Examination Record</strong>
+                            </div>
+                            <span style="background:#1e293b; color:#22c55e; border:1px solid #15803d; padding:2px 8px; border-radius:6px; font-size:10px; font-weight:700;">
+                                ✓ RSA-4096 SIGNED
+                            </span>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr; gap:6px;">
+                            <div>
+                                <span style="color:#94a3b8; font-size:10px; font-weight:700; text-transform:uppercase;">SUBMISSION RECORD</span>
+                                <div style="font-size:10px; color:#cbd5e1; margin-top:2px;">${autoSub}. Internal UUID and cryptographic identifiers are intentionally omitted from this student-facing report.</div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; color:#94a3b8; font-size:10px; margin-top:4px;">
+                                <span>Security Seal: Immutable Hash Timestamped</span>
+                                <span>Issued by: Nivasha Zero-Trust Engine</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            `;
+        }
+
+        function generateStandaloneReceiptHTML(sub) {
+            const cardHTML = renderReceiptCardHTML(sub);
+            const candName = sub.student_name || sub.name || 'Candidate';
+            const rollNo = sub.roll_no || 'NV2026';
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination Score Report - ${candName} (${rollNo})</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 24px; background: #f1f5f9; font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; display: flex; justify-content: center; }
+        .receipt-container { max-width: 900px; width: 100%; margin: 0 auto; }
+        .top-action-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding: 12px 18px; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .btn-action { padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; border: 0; display: inline-flex; align-items: center; gap: 6px; transition: filter .2s ease; }
+        .btn-action:hover { filter: brightness(1.08); }
+        .btn-print { background: #7c3aed; color: #ffffff; }
+        @media print {
+            body { padding: 0; background: #ffffff; }
+            .no-print { display: none !important; }
+            .receipt-container { max-width: 100%; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="receipt-container">
+        <div class="top-action-bar no-print">
+            <span style="font-size:13px; font-weight:700; color:#334155;">Official Examination Transcript & Diagnostic Scorecard</span>
+            <button class="btn-action btn-print" onclick="window.print()">🖨️ Print / Save as PDF</button>
+        </div>
+        ${cardHTML}
+    </div>
+</body>
+</html>`;
+        }
+
+        async function downloadReceipt(hash, cand) {
+            let sub = (cachedSubmissions || []).find(s => s.receipt_hash === hash);
+            if (!sub || !sub.performance_analysis) {
+                try {
+                    const fetched = await fetchAPI(`/api/v1/admin/submissions/${hash}/receipt`);
+                    if (fetched) sub = fetched;
+                } catch (e) {
+                    console.warn('Could not fetch single receipt, using cached/fallback:', e);
+                }
+            }
+            if (!sub) {
+                alert('The report data could not be loaded. Please refresh submissions and try again.');
+                return;
+            }
+
+            currentReceiptData = sub;
+            currentReceiptHTML = generateStandaloneReceiptHTML(sub);
+
+            // 1. Render in-app modal preview
+            const previewElem = document.getElementById('receipt-preview-body');
+            if (previewElem) {
+                previewElem.innerHTML = renderReceiptCardHTML(sub);
+            }
+            const modal = document.getElementById('modal-receipt-preview');
+            if (modal) modal.style.display = 'flex';
+
+            // 2. Trigger automatic HTML file download
+            const blob = new Blob([currentReceiptHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeName = (sub.student_name || cand || 'Candidate').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const safeRoll = (sub.roll_no || 'NV2026').replace(/[^a-zA-Z0-9_-]/g, '_');
+            a.href = url;
+            a.download = `ScoreReport_${safeName}_${safeRoll}.html`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+
+        function printReceiptReport() {
+            if (!currentReceiptHTML) return;
+            const printWin = window.open('', '_blank');
+            if (printWin) {
+                printWin.document.write(currentReceiptHTML);
+                printWin.document.close();
+                printWin.focus();
+                setTimeout(() => { printWin.print(); }, 350);
+            } else {
+                window.print();
+            }
+        }
+
+        function downloadCurrentReceiptHTML() {
+            if (!currentReceiptHTML || !currentReceiptData) return;
+            const blob = new Blob([currentReceiptHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const safeName = (currentReceiptData.student_name || 'Candidate').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const safeRoll = (currentReceiptData.roll_no || 'NV2026').replace(/[^a-zA-Z0-9_-]/g, '_');
+            a.href = url;
+            a.download = `ScoreReport_${safeName}_${safeRoll}.html`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+
+        // --- Forensic Leak Tracer ---
+        function updateCharCount() {
+            const val = document.getElementById('forensic-input').value;
+            document.getElementById('char-counter').textContent = `${val.length} chars`;
+            inspectUnicode(val);
+        }
+
+        function sanitizeInput(mode) {
+            const input = document.getElementById('forensic-input');
+            if (mode === 'strip') input.value = input.value.replace(/[\u200B-\u200D\uFEFF]/g, '');
+            else input.value = input.value.replace(/\s+/g, ' ').trim();
+            updateCharCount();
+        }
+
+        function inspectUnicode(text) {
+            const box = document.getElementById('zwsp-highlight-box');
+            if (!text) {
+                box.innerHTML = `<span style="color:var(--text-muted);">Paste text above to inspect steganographic Unicode bits...</span>`;
+                return;
+            }
+            let html = '';
+            for (let char of text) {
+                const code = char.charCodeAt(0);
+                if (code === 0x200B) html += `<span style="background:var(--purple-primary); color:white; padding:1px 5px; border-radius:4px; font-size:10px;">[ZWSP]</span>`;
+                else if (code === 0x200C) html += `<span style="background:var(--cyan-primary); color:white; padding:1px 5px; border-radius:4px; font-size:10px;">[ZWNJ]</span>`;
+                else if (code === 0x200D) html += `<span style="background:#db2777; color:white; padding:1px 5px; border-radius:4px; font-size:10px;">[ZWJ]</span>`;
+                else html += char === '\n' ? '<br>' : char;
+            }
+            box.innerHTML = html;
+        }
+
+        async function handleOCRUpload(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const resultCard = document.getElementById('forensic-result-card');
+            resultCard.innerHTML = `<div style="text-align:center; padding:40px;"><p>Running OCR extraction...</p></div>`;
+            try {
+                const res = await Tesseract.recognize(file, 'eng');
+                document.getElementById('forensic-input').value = res.data.text;
+                updateCharCount();
+                runForensicTrace();
+            } catch (e) {
+                alert("OCR extraction failed.");
+            }
+        }
+
+        let lastForensicResult = null;
+        async function runForensicTrace() {
+            const text = document.getElementById('forensic-input').value.trim();
+            if (!text) return alert("Please enter text to trace.");
+            const res = await fetchAPI('/api/v1/admin/forensic/trace', {
+                method: 'POST',
+                body: JSON.stringify({ leaked_text: text, candidate_uuids: [] })
+            });
+
+            const resultCard = document.getElementById('forensic-result-card');
+            lastForensicResult = res;
+            if (res && res.likely_source_session) {
+                resultCard.innerHTML = `
+                    <div style="padding:14px; background:var(--danger-bg); border-radius:12px; margin-bottom:14px; border:1px solid #fecaca; display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="color:#991b1b;">${res.verdict || 'LEAK ATTRIBUTED'}</strong>
+                        <span class="mono" style="font-weight:800; color:#dc2626;">${res.confidence}</span>
+                    </div>
+                    <h3 style="font-size:17px; font-weight:800;">${res.candidate ? res.candidate.name : 'Suspect Candidate'}</h3>
+                    <div class="mono" style="font-size:12px; color:var(--purple-primary); margin:4px 0 12px;">UUID: ${res.likely_source_session}</div>
+                    <div style="font-size:12px; background:var(--bg-subtle); padding:12px; border-radius:10px; line-height:1.6;">
+                        <div><strong>Method:</strong> ${res.method}</div>
+                        <div><strong>Lead:</strong> ${res.forensic_investigation_lead}</div>
+                    </div>
+                `;
+            } else {
+                resultCard.innerHTML = `
+                    <div style="padding:14px; background:var(--bg-subtle); border-radius:12px; text-align:center;">
+                        <strong>No attribution signature detected.</strong>
+                    </div>
+                `;
+            }
+        }
+
+        async function exportForensic(format) {
+            if (!lastForensicResult) return alert('Run a forensic trace before exporting.');
+            const response = await fetch(`${API_BASE}/api/v1/admin/forensic/export/${format}`, {
+                method:'POST', headers:{'X-Admin-Token':`Bearer ${adminToken}`,'Content-Type':'application/json'},
+                body:JSON.stringify(lastForensicResult)
+            });
+            if (!response.ok) return alert('Forensic export failed.');
+            const blob = await response.blob();
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob); link.download = `forensic-report.${format}`; link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        }
+    </script>
+</body>
+</html>

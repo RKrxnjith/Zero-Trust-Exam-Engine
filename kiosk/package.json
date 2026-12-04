@@ -1,0 +1,14 @@
+{
+  "name": "nivasha-kiosk-terminal",
+  "version": "2.0.0",
+  "description": "Nivasha Zero-Trust Air-Gapped Student Examination Kiosk Terminal",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "register": "electron . --register-only"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0"
+  }
+}

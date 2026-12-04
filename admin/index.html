@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <title>Zero Trust Exam Engine</title>
+</head>
+<body>
+  <p>Opening the secure login page...</p>
+  <script>
+    // The dashboard must never be entered without a staff session.  When the
+    // project root is being served, return to the canonical role/login page.
+    // If an old admin-only static server is used, stop here instead of creating
+    // an index -> dashboard -> index redirect loop.
+    const underAdminPath = window.location.pathname.includes('/admin/');
+    if (underAdminPath) {
+      window.location.replace('../index.html?ui=secure-gateway-v3');
+    } else {
+      document.body.innerHTML = '<p>This legacy admin-only URL is disabled. Start the project and open <a href="http://127.0.0.1:3000/">the secure login page</a>.</p>';
+    }
+  </script>
+</body>
+</html>
